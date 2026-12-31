@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src https://qlpm-hothibi.pages.dev; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTB QLPM V2.0.2 Professional · Sổ Quản Lý Phòng Tin Học</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy-900: #102a56;
+      --navy-800: #163870;
+      --navy-700: #1d4ed8;
+      --navy-600: #2563eb;
+      --navy-100: #e8f0fe;
+      --navy-50: #f3f6fc;
+      --bg-app: #f1f5f9;
+      --card-bg: #ffffff;
+      --border: #dbe3ef;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --sidebar-w: 268px;
+      --sidebar-collapsed-w: 74px;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    /* ===== LOGIN OVERLAY ===== */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #102a56 0%, #163870 50%, #1d4ed8 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(10, 25, 60, 0.35);
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .school-crest {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1d4ed8, #102a56);
+      border: 2px solid rgba(255,255,255,0.85);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(16,42,86,0.25);
+    }
+    .login-brand h1 {
+      margin: 0; font-size: 17px; font-weight: 800; color: var(--navy-900);
+    }
+    .login-brand p {
+      margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block; font-size: 12.5px; font-weight: 600; color: var(--navy-900); margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      color: var(--text-main);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .form-control:focus {
+      border-color: var(--navy-600);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .login-quick {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .login-quick small {
+      display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 12px;
+    }
+    .quick-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ===== APP LAYOUT ===== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: var(--sidebar-w);
+      background: linear-gradient(180deg, #163870 0%, #102a56 100%);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 40;
+      transition: width .22s ease, transform .22s ease;
+      box-shadow: 3px 0 18px rgba(16, 42, 86, 0.16);
+    }
+    .sidebar.collapsed { width: var(--sidebar-collapsed-w); }
+    .sidebar-header {
+      padding: 16px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .sidebar-title {
+      overflow: hidden; white-space: nowrap;
+      transition: opacity .15s;
+    }
+    .sidebar-title strong {
+      display: block; font-size: 14px; font-weight: 700; color: #fff; line-height: 1.25;
+    }
+    .sidebar-title span {
+      display: block; font-size: 11px; color: #bfdbfe; letter-spacing: 0.3px; margin-top: 2px;
+    }
+    .sidebar.collapsed .sidebar-title,
+    .sidebar.collapsed .nav-section-label,
+    .sidebar.collapsed .nav-text,
+    .sidebar.collapsed .sidebar-footer-text {
+      display: none;
+    }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 10px 8px; }
+    .sidebar.collapsed .nav-badge { position: absolute; top: 4px; right: 6px; padding: 1px 5px; font-size: 10px; }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 18px;
+    }
+    .sidebar-nav::-webkit-scrollbar { width: 5px; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 6px; }
+
+    .nav-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #93c5fd;
+      padding: 12px 12px 5px;
+    }
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      padding: 9px 13px;
+      margin: 2px 0;
+      border-radius: 999px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 500;
+      transition: background .15s, color .15s;
+    }
+    .nav-item:hover {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+    .nav-item.active {
+      background: #ffffff;
+      color: #163870;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+    }
+    .nav-icon {
+      width: 20px; text-align: center; font-size: 15px; flex-shrink: 0;
+    }
+    .nav-text {
+      flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px;
+    }
+    .nav-badge {
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #93c5fd;
+    }
+    .collapse-btn {
+      background: rgba(255,255,255,0.12);
+      border: none; color: #fff;
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .collapse-btn:hover { background: rgba(255,255,255,0.22); }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 35;
+    }
+
+    /* ===== MAIN AREA ===== */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left .22s ease;
+    }
+    .sidebar.collapsed ~ .main-wrap {
+      margin-left: var(--sidebar-collapsed-w);
+    }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+    .topbar-left {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .mobile-menu-btn {
+      display: none;
+      background: var(--navy-50);
+      border: 1px solid var(--border);
+      color: var(--navy-900);
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .breadcrumb {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      font-size: 13px; color: var(--text-muted);
+    }
+    .breadcrumb strong { color: var(--navy-900); font-weight: 700; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      white-space: nowrap;
+    }
+    .status-pill.syncing { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .status-pill.local { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
+
+    .topbar-right {
+      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: var(--navy-50);
+      border: 1px solid var(--border);
+    }
+    .user-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--navy-800); color: #fff;
+      font-size: 11.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-meta { line-height: 1.2; }
+    .user-meta strong { display: block; font-size: 12.5px; color: var(--navy-900); }
+    .user-meta span { display: block; font-size: 11px; color: var(--text-muted); }
+
+    /* ===== CONTEXT FILTER BAR ===== */
+    .content-container {
+      padding: 16px 20px 32px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .filter-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .filter-group {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .filter-item {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .filter-item label {
+      font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;
+    }
+    .filter-item select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-weight: 600;
+      color: var(--navy-900);
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy-900);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--navy-50); border-color: #bfd0ea; }
+    .btn-primary {
+      background: var(--navy-700); border-color: var(--navy-700); color: #fff;
+    }
+    .btn-primary:hover { background: var(--navy-800); border-color: var(--navy-800); }
+    .btn-danger {
+      background: #dc2626; border-color: #dc2626; color: #fff;
+    }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success {
+      background: #15803d; border-color: #15803d; color: #fff;
+    }
+    .btn-success:hover { background: #166534; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+
+    /* ===== CARDS & TABLES ===== */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-header {
+      background: var(--navy-800);
+      color: #fff;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-header h2 {
+      margin: 0; font-size: 14.5px; font-weight: 700;
+    }
+    .card-header.light {
+      background: #f8fafc;
+      color: var(--navy-900);
+      border-bottom: 1px solid var(--border);
+    }
+    .card-body { padding: 16px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--navy-700);
+    }
+    .kpi-card.green { border-left-color: #16a34a; }
+    .kpi-card.red { border-left-color: #dc2626; }
+    .kpi-card.amber { border-left-color: #d97706; }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--navy-900); margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .chart-box { height: 240px; position: relative; }
+
+    .table-wrap { overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.data-table th {
+      background: #163870;
+      color: #fff;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 10px;
+      border: 1px solid #244a88;
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.data-table tbody tr:nth-child(even) { background: #f8fafc; }
+    table.data-table tbody tr:hover { background: #eff6ff; }
+    table.data-table input[type="text"],
+    table.data-table input[type="date"],
+    table.data-table input[type="number"],
+    table.data-table select {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 12.5px;
+    }
+
+    /* Status chips & Tri-state toggle */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-err { background: var(--danger-bg); color: var(--danger); }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); }
+    .badge-info { background: var(--navy-100); color: var(--navy-800); }
+
+    .tri-btn {
+      min-width: 44px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      color: #64748b;
+    }
+    .tri-btn.val-D { background: #dcfce7; border-color: #86efac; color: #15803d; }
+    .tri-btn.val-K { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .tri-btn.val-KAD { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%; max-width: 480px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-head {
+      background: var(--navy-800); color: #fff;
+      padding: 13px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; }
+    .modal-body { padding: 16px; }
+    .modal-foot {
+      padding: 12px 16px; background: #f8fafc; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      background: var(--navy-900);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      z-index: 80;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all .2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Print header/footer hidden on screen */
+    .print-only { display: none; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: var(--sidebar-w) !important;
+      }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .sidebar.mobile-open ~ .sidebar-backdrop { display: block; }
+      .main-wrap { margin-left: 0 !important; }
+      .mobile-menu-btn { display: inline-flex; }
+      .collapse-btn { display: none; }
+      .form-grid-3, .form-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .content-container { padding: 12px; }
+      .topbar { padding: 8px 12px; }
+      .kpi-grid, .form-grid-2, .form-grid-3, .form-grid-4 { grid-template-columns: 1fr; }
+      .user-meta { display: none; }
+      .status-pill { display: none; }
+    }
+
+    /* ===== PRINT A4 ===== */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body {
+        background: #fff !important;
+        font-family: 'Times New Roman', Times, serif !important;
+        font-size: 12pt !important;
+        color: #000 !important;
+      }
+      .sidebar, .sidebar-backdrop, .topbar, .filter-card, .no-print, .toast, .modal-overlay {
+        display: none !important;
+      }
+      .main-wrap { margin: 0 !important; }
+      .content-container { padding: 0 !important; max-width: 100% !important; }
+      .card { border: none !important; box-shadow: none !important; margin: 0 !important; }
+      .card-header { display: none !important; }
+      .card-body { padding: 0 !important; }
+      .print-only { display: block !important; }
+      table.data-table th {
+        background: #eee !important; color: #000 !important;
+        border: 1px solid #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table.data-table td { border: 1px solid #000 !important; padding: 4px 6px !important; }
+      table.data-table input, table.data-table select, textarea {
+        border: none !important; background: transparent !important; padding: 0 !important;
+        color: #000 !important; font-family: 'Times New Roman', serif !important;
+        appearance: none; -webkit-appearance: none;
+      }
+      .tri-btn { border: none !important; background: transparent !important; color: #000 !important; }
+      .print-sign-grid {
+        display: flex; justify-content: space-between; margin-top: 24px; text-align: center;
+        page-break-inside: avoid;
+      }
+      .print-sign-col { width: 45%; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+<div id="toast" class="toast"></div>
+
+<!-- Change Password Modal -->
+<div id="pwdModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Đổi mật khẩu tài khoản</h3>
+      <button class="btn btn-sm" onclick="closePwdModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Mật khẩu hiện tại</label>
+        <input id="oldPwd" type="password" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>Mật khẩu mới (tối thiểu 4 ký tự)</label>
+        <input id="newPwd" minlength="8" maxlength="128" type="password" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>Xác nhận mật khẩu mới</label>
+        <input id="confirmPwd" minlength="8" maxlength="128" type="password" class="form-control" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closePwdModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="submitChangePwd()">Lưu mật khẩu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add School Year Modal -->
+<div id="yearModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Thêm năm học mới</h3>
+      <button class="btn btn-sm" onclick="closeYearModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Tên năm học (VD: 2027 - 2028)</label>
+        <input id="newYearInput" type="text" class="form-control" placeholder="2027 - 2028" />
+      </div>
+      <p style="font-size:12.5px;color:#475569;margin:0;">Hệ thống sẽ tự động khởi tạo sổ cho cả 4 phòng máy thuộc năm học mới và sao chép danh mục máy tính từ năm học hiện tại.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeYearModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="confirmAddYear()">Tạo năm học</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="jsonImportInput" accept=".json" style="display:none" onchange="handleImportJSON(event)" />
+
+<script>
+/* =========================================================
+   CONSTANTS & STATIC TEMPLATES (Theo Sổ THPT Hồ Thị Bi)
+   ========================================================= */
+const ROOMS = [
+  { id: 'PM1', name: 'Phòng máy 1' },
+  { id: 'PM2', name: 'Phòng máy 2' },
+  { id: 'PM3', name: 'Phòng máy 3' },
+  { id: 'PM4', name: 'Phòng máy 4' }
+];
+
+const M03_ITEMS = [
+  'Điều kiện phòng máy, nguồn điện (quan sát)',
+  'Khởi động, đăng nhập máy tính',
+  'Màn hình, bàn phím, chuột, tai nghe (nếu có)',
+  'Kết nối LAN, Internet',
+  'Phần mềm giảng dạy / thực hành',
+  'Máy chiếu và thiết bị trình chiếu (nếu có)',
+  'Tài khoản, quyền sử dụng đúng quy định',
+  'Bảo vệ máy tính, cảnh báo bất thường',
+  'Máy dự phòng và khả năng phục hồi',
+  'Tiếp nhận, ghi nhận và theo dõi sự cố'
+];
+
+const M04_ITEMS = [
+  'Kiểm kê tình trạng máy tính, thiết bị',
+  'Kiểm tra ổ cứng, RAM, nhiệt độ và dung lượng',
+  'Cập nhật hệ điều hành, phần mềm theo kế hoạch',
+  'Kiểm tra phần mềm bảo vệ, cảnh báo mã độc',
+  'Rà soát tài khoản và quyền truy cập',
+  'Kiểm tra mạng, cổng mạng và thiết bị kết nối',
+  'Vệ sinh bên ngoài máy tính và thiết bị',
+  'Kiểm tra bản sao cấu hình / khả năng phục hồi',
+  'Kiểm tra phần mềm phục vụ dạy học',
+  'Rà soát thiết bị hỏng, bảo hành và sửa chữa'
+];
+
+const M06_ITEMS = [
+  'Đủ số lượng máy theo danh sách và bố trí',
+  'Máy khởi động, đăng nhập bình thường',
+  'Bàn phím, chuột, màn hình hoạt động',
+  'Thiết bị mạng và đường truyền ổn định',
+  'Phần mềm thi đúng phiên bản / cấu hình',
+  'Kiểm tra tài khoản, truy cập hệ thống thi',
+  'Đồng hồ hệ thống và thời gian đồng bộ',
+  'Máy dự phòng hoạt động',
+  'Chạy thử quy trình theo yêu cầu hội đồng',
+  'Ghi nhận và xử lý lỗi trước khi thi'
+];
+
+const M07_ITEMS = [
+  'Máy tính, màn hình và thiết bị ngoại vi',
+  'Thiết bị mạng và trình chiếu',
+  'Danh mục tài sản / hồ sơ kiểm kê',
+  'Danh mục phần mềm / cấu hình',
+  'Hồ sơ bảo trì, sửa chữa',
+  'Tài khoản quản trị (bàn giao an toàn riêng)',
+  'Bản sao cấu hình, phục hồi',
+  'Sự cố chưa khắc phục'
+];
+
+const M08_INDICATORS = [
+  'Tổng số máy tính',
+  'Máy hoạt động tốt',
+  'Máy hỏng / cần sửa chữa',
+  'Máy dự phòng',
+  'Thiết bị ngoại vi hỏng',
+  'Sự cố đã ghi nhận',
+  'Sự cố đã khắc phục',
+  'Sự cố chưa khắc phục',
+  'Đợt kiểm tra / bảo trì đã thực hiện'
+];
+
+const COMMON_DEVICES = [
+  'Máy chiếu (Projector)',
+  'Mạng LAN / Internet',
+  'Switch / Bộ phát Wi-Fi',
+  'Nguồn điện / Ổ cắm / CB',
+  'Máy lạnh / Quạt',
+  'Loa / Âm thanh / Micro',
+  'Máy tính Giáo viên'
+];
+
+const WEEKS = [
+  ...Array.from({ length: 35 }, (_, i) => `Tuần ${String(i + 1).padStart(2, '0')}`),
+  'Dự phòng 1',
+  'Dự phòng 2'
+];
+
+const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+// Legacy local keys are not used in production.
+
+
+/* =========================================================
+   DEFAULT DATA FACTORIES
+   ========================================================= */
+function todayISO() {
+  return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date());
+}
+
+function createSampleDevices(roomId, count = 10) {
+  const arr = [];
+  for (let i = 1; i <= count; i++) {
+    const code = `${roomId}-M${String(i).padStart(2, '0')}`;
+    arr.push({
+      id: `${roomId}_${i}_${Date.now() % 10000}`,
+      code,
+      name: i === 1 ? 'Máy Giáo viên' : `Máy học sinh ${String(i).padStart(2, '0')}`,
+      spec: '',
+      serial: '',
+      status: 'Chưa kiểm tra'
+    });
+  }
+  return arr;
+}
+
+function createEmptyRoomData(roomId) {
+  return {
+    caretaker: '',
+    m01: [],
+    m01Note: '',
+    m02: [],
+    m02Recovery: '',
+
+    m02aDate: todayISO(),
+    m02aRound: '',
+    m02aRows: {},
+    m02aNote: '',
+    m03: {},
+    m04: {},
+    m05: [],
+    m06: {
+      examName: '',
+      date: todayISO(),
+      reqCount: 0,
+      readyCount: 0,
+      backupCount: 0,
+      rows: M06_ITEMS.map(item => ({ item, status: '', note: '' })),
+      conclusion: '',
+      recheckTime: ''
+    },
+    m07: {
+      date: todayISO(),
+      reason: 'Bàn giao phụ trách phòng máy đầu năm học',
+      giver: '', giverRole: 'Tổ trưởng Tin học',
+      receiver: '', receiverRole: 'Giáo viên phụ trách phòng máy',
+      rows: M07_ITEMS.map(item => ({ item, qty: '', note: '' })),
+      note: ''
+    },
+    m08: {
+      date: todayISO(),
+      creator: '',
+      rows: M08_INDICATORS.map(label => ({ label, startVal: '', endVal: '', note: '' })),
+      evaluation: '',
+      proposal: ''
+    }
+  };
+}
+
+function createEmptyYear(yearLabel) {
+  const rooms = {};
+  ROOMS.forEach(r => { rooms[r.id] = createEmptyRoomData(r.id); });
+  return {
+    label: yearLabel,
+    rooms,
+    faultReports: []
+  };
+}
+
+function createDefaultState() {
+  return {version: 4, activeYear: '', years: {}, users: []};
+}
+
+/* =========================================================
+   STATE & STORAGE ADAPTER (LocalStorage + Cloudflare D1)
+   ========================================================= */
+let appState = createDefaultState();
+let currentUser = null;
+let uiState = {
+  tab: 'dashboard',
+  roomId: 'PM1',
+  sidebarCollapsed: false,
+  mobileMenuOpen: false,
+  m03Week: 'Tuần 01',
+  m04Month: 1,
+  faultFilter: 'ALL',
+  syncMode: 'local' // 'cloud' | 'syncing' | 'local'
+};
+
+let chartInstances = {};
+let saveTimer=null, revision=0, dirty=false, writing=null, blocked=false, needsSetup=false, loading=false, faultRequestId=null;
+let syncText='Chưa kết nối';
+function allowedRooms(){return isAdmin()?ROOMS:ROOMS.filter(r=>currentUser?.rooms.includes(r.id));}
+const API_BASE = 'https://qlpm-hothibi.pages.dev/api/state'; // đổi đúng URL Cloudflare nếu tên dự án khác
+let apiToken = null; // GitHub session stays only in memory, not persistent storage
+async function api(action,body,query={}){
+ const url=API_BASE?new URL(API_BASE):new URL('api/state',location.href); url.searchParams.set('action',action);
+ Object.entries(query).forEach(([k,v])=>url.searchParams.set(k,v));
+ const res=await fetch(url,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(API_BASE&&apiToken?{'Authorization':'Bearer '+apiToken}:{})},body:body===undefined?undefined:JSON.stringify(body),credentials:API_BASE?'omit':'same-origin',cache:'no-store'});
+ let j;try{j=await res.json();}catch{throw new Error('API không phản hồi JSON. Hãy sử dụng website Cloudflare đã triển khai.');}
+ if(!res.ok||!j.ok)throw Object.assign(new Error(j.error||'Lỗi kết nối'),{status:res.status});
+ if(API_BASE&&j.token)apiToken=j.token;if(['logout','password'].includes(action))apiToken=null;
+ return j;
+}
+function setSync(t){syncText=t;updateSyncBadge();}
+async function flush(){
+ clearTimeout(saveTimer);
+ if(writing){await writing;if(dirty&&!blocked)return flush();return !dirty;}
+ if(!dirty)return true;
+ if(blocked)return false;
+ if(!isAdmin())return false;
+ const label=appState.activeYear, snapshot=JSON.parse(JSON.stringify(getYearData()));
+ dirty=false;setSync('Đang lưu D1…');
+ writing=(async()=>{
+  try{const j=await api('saveYear',{year:label,revision,data:snapshot});revision=j.revision;setSync(dirty?'Còn thay đổi chưa lưu':'Đã lưu D1 · v'+revision);}
+  catch(e){dirty=true;blocked=e.status===409;setSync(blocked?'Xung đột – tải bản nháp trước khi làm mới':'Chưa lưu: '+e.message);showToast(e.message);}
+ })();
+ await writing;writing=null;
+ if(!dirty)return true;
+ return false;
+}
+function saveState(msg){
+ if(!isAdmin())return showToast('Không có quyền sửa biểu mẫu.');
+ dirty=true;setSync(blocked?'Xung đột – tải bản nháp trước khi làm mới':'Có thay đổi chưa lưu');
+ clearTimeout(saveTimer);if(!blocked)saveTimer=setTimeout(flush,350);
+}
+async function retrySave(){if(blocked){showToast('Xung đột: tải bản nháp rồi chọn Làm mới.');return;}await flush();}
+window.addEventListener('beforeunload',e=>{if(dirty||writing){e.preventDefault();e.returnValue='';}});
+async function loadYear(label){
+ const root=document.getElementById('root');if(root)root.inert=true;
+ let j;try{j=await api('year',undefined,{year:label});}finally{if(root)root.inert=false;}
+ appState.years[label]=j.data;appState.activeYear=label;revision=j.revision;dirty=false;blocked=false;faultRequestId=null;setSync('Đã tải D1 · v'+revision);
+}
+async function reloadYears(){
+ const j=await api('years');appState.years=Object.fromEntries(j.years.map(y=>[y.label,null]));
+ if(!j.years.length&&isAdmin()){const label='2026 - 2027';try{await api('createYear',{year:label,data:createEmptyYear(label)});}catch(e){if(e.status!==409)throw e;}return reloadYears();}
+ if(j.years.length)await loadYear(j.years[0].label);
+}
+async function initializeUser(u){
+ currentUser=u;appState=createDefaultState();uiState.tab=isAdmin()?'dashboard':'faults';uiState.roomId=allowedRooms()[0]?.id||'PM1';
+ await reloadYears();
+ if(isAdmin())await refreshUsers();
+ renderApp();
+}
+async function refreshData(){
+ if(dirty||writing){if(!confirm('Dữ liệu chưa lưu có thể bị mất. Hãy tải bản nháp trước. Tiếp tục tải dữ liệu máy chủ?'))return;clearTimeout(saveTimer);if(writing)await writing;}
+ try{await loadYear(appState.activeYear);renderApp();showToast('Đã tải dữ liệu mới nhất.');}catch(e){showToast(e.message);}
+}
+async function boot(){
+ try{const j=await api('session');needsSetup=j.needsSetup&&!API_BASE;if(j.needsSetup&&API_BASE)showToast('Khởi tạo Admin tại website Cloudflare trước.');if(j.user)await initializeUser(j.user);else renderApp();}
+ catch(e){currentUser=null;renderApp();showToast(e.message);}
+}
+
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function updateSyncBadge(){
+ const el=document.getElementById('syncBadge');if(el){el.textContent=syncText;el.className='status-pill '+(dirty||writing||blocked?'local':'');}
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function getYearData(){return appState.years[appState.activeYear]||{rooms:{},faultReports:[]};}
+function getRoomData(rid=uiState.roomId){
+ return getYearData().rooms[rid]||{m01:[],m05:[]};
+}
+
+
+function getRoomName(rid) {
+  const r = ROOMS.find(x => x.id === rid);
+  return r ? r.name : rid;
+}
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function jsArg(x){return esc(JSON.stringify(String(x)));}
+function safeTri(v){return ['Đ','K','KAD'].includes(v)?v:'—';}
+function isAdmin() {
+  return currentUser && currentUser.role === 'admin';
+}
+
+function nextTriState(val) {
+  if (val === '') return 'Đ';
+  if (val === 'Đ') return 'K';
+  if (val === 'K') return 'KAD';
+  return '';
+}
+
+function countPendingFaults() {
+  const yd = getYearData();
+  return (yd.faultReports || []).filter(f => f.status !== 'Đã khắc phục').length;
+}
+
+function printHeaderHTML(formCode, formTitle) {
+  return `
+    <div class="print-only" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+        <div style="text-align:center;">
+          <div style="font-size:11pt;">SỞ GIÁO DỤC VÀ ĐÀO TẠO TP. HỒ CHÍ MINH</div>
+          <div style="font-size:11pt;font-weight:bold;">TRƯỜNG THPT HỒ THỊ BI</div>
+        </div>
+        <div style="text-align:right;font-weight:bold;font-size:11pt;">${esc(formCode)}</div>
+      </div>
+      <div style="text-align:center;font-weight:bold;font-size:14pt;margin:8px 0 4px;">${esc(formTitle)}</div>
+      <div style="text-align:center;font-size:11pt;">
+        Phòng máy: <strong>${esc(getRoomName(uiState.roomId))}</strong> &nbsp;|&nbsp; Năm học: <strong>${esc(appState.activeYear)}</strong>
+      </div>
+    </div>
+  `;
+}
+
+function printSignHTML(leftTitle = 'Người phụ trách phòng máy', rightTitle = 'Người kiểm tra / xác nhận') {
+  return `
+    <div class="print-only print-sign-grid">
+      <div class="print-sign-col">
+        <strong>${esc(leftTitle)}</strong><br/>
+        <i>(Ký, ghi rõ họ tên)</i>
+        <div style="height:64px;"></div>
+      </div>
+      <div class="print-sign-col">
+        <i>TP. Hồ Chí Minh, ngày ..... tháng ..... năm 20.....</i><br/>
+        <strong>${esc(rightTitle)}</strong><br/>
+        <i>(Ký, ghi rõ họ tên)</i>
+        <div style="height:64px;"></div>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   AUTH LOGIC
+   ========================================================= */
+async function handleLogin(e){
+ e.preventDefault();if(loading)return;loading=true;
+ const username=document.getElementById('loginUser').value.trim().toLowerCase(), password=document.getElementById('loginPass').value;
+ try{const j=await api(needsSetup?'setup':'login',{username,password,setupSecret:document.getElementById('setupSecret')?.value});needsSetup=false;await initializeUser(j.user);showToast('Đăng nhập thành công.');}
+ catch(err){currentUser=null;renderApp();showToast(err.message);}finally{loading=false;}
+}
+async function logout(){
+ if(!await flush()){showToast('Còn dữ liệu chưa lưu. Tải bản nháp hoặc Làm mới trước khi đăng xuất.');return;}
+ try{await api('logout',{});currentUser=null;appState=createDefaultState();renderApp();}catch(e){showToast(e.message);}
+}
+
+
+function openPwdModal() {
+  document.getElementById('oldPwd').value = '';
+  document.getElementById('newPwd').value = '';
+  document.getElementById('confirmPwd').value = '';
+  document.getElementById('pwdModal').classList.add('open');
+}
+function closePwdModal() {
+  document.getElementById('pwdModal').classList.remove('open');
+}
+async function submitChangePwd(){
+ const oldPassword=document.getElementById('oldPwd').value,password=document.getElementById('newPwd').value;
+ if(password.length<8||password.length>128||password!==document.getElementById('confirmPwd').value)return showToast('Mật khẩu tối thiểu 8 ký tự và phải khớp.');
+ if(!await flush())return showToast('Hãy lưu dữ liệu trước khi đổi mật khẩu.');
+ try{await api('password',{oldPassword,password});closePwdModal();currentUser=null;appState=createDefaultState();renderApp();showToast('Đã đổi mật khẩu. Đăng nhập lại.');}catch(e){showToast(e.message);}
+}
+
+/* =========================================================
+   SCHOOL YEAR & BACKUP HANDLERS
+   ========================================================= */
+function openYearModal() {
+  document.getElementById('newYearInput').value = '';
+  document.getElementById('yearModal').classList.add('open');
+}
+function closeYearModal() {
+  document.getElementById('yearModal').classList.remove('open');
+}
+async function confirmAddYear(){
+ if(!isAdmin()||!await flush())return;
+ const val=document.getElementById('newYearInput').value.trim();
+ if(!/^\d{4}\s*-\s*\d{4}$/.test(val))return showToast('Nhập đúng định dạng 2027 - 2028.');
+ const year=createEmptyYear(val),prev=getYearData();
+ ROOMS.forEach(r=>{year.rooms[r.id].m01=structuredClone(prev.rooms[r.id]?.m01||[]);year.rooms[r.id].m02=structuredClone(prev.rooms[r.id]?.m02||[]);});
+ try{await api('createYear',{year:val,data:year});await loadYear(val);closeYearModal();renderApp();}catch(e){showToast(e.message);}
+}
+async function changeYear(val){
+ if(loading)return;if(!await flush()){renderApp();return showToast('Hãy xử lý dữ liệu chưa lưu trước khi đổi năm.');}
+ loading=true;try{await loadYear(val);renderApp();}catch(e){showToast(e.message);}finally{loading=false;}
+}
+function changeRoom(rid){if(!allowedRooms().some(r=>r.id===rid))return;uiState.roomId=rid;renderApp();}
+function exportJSON(){
+ if(!isAdmin())return;
+ const blob=new Blob([JSON.stringify({version:4,year:appState.activeYear,data:getYearData(),revision},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HTB_QLPM_'+appState.activeYear.replace(/\s+/g,'')+(dirty?'_BAN_NHAP':'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function triggerImportJSON(){if(isAdmin())document.getElementById('jsonImportInput').click();}
+async function handleImportJSON(e){
+ const file=e.target.files[0];e.target.value='';if(!file||!isAdmin()||!await flush())return;
+ try{
+  if(file.size>2000000)throw new Error('Tệp quá lớn.');
+  const p=JSON.parse(await file.text()),year=appState.activeYear;
+  const data=p.data||p.years?.[year];
+  if(!data||data.label!==year)throw new Error('Chọn đúng năm học trước khi nhập.');
+  if(!confirm('Thay thế hồ sơ năm '+year+'? Hãy xuất JSON hiện tại trước khi tiếp tục.'))return;
+  await api('saveYear',{year,revision,data});await loadYear(year);renderApp();showToast('Đã phục hồi hồ sơ năm học.');
+ }catch(e){showToast(e.message);}
+}
+
+
+/* =========================================================
+   NAVIGATION DEFINITIONS
+   ========================================================= */
+function getMenuSections() {
+  const pending = countPendingFaults();
+  if (!isAdmin()) {
+    return [
+      {
+        label: 'KHÔNG GIAN GIÁO VIÊN',
+        items: [
+          { id: 'faults', icon: '🛠️', text: 'GV Báo hỏng thiết bị', badge: pending },
+          { id: 'm01', icon: '🖥️', text: 'Xem danh mục máy (Mẫu 01)' },
+          { id: 'dashboard', icon: '📊', text: 'Tổng quan phòng được phân công' }
+        ]
+      }
+    ];
+  }
+  return [
+    {
+      label: 'KHÔNG GIAN LÀM VIỆC',
+      items: [
+        { id: 'dashboard', icon: '📊', text: 'Tổng quan & Thống kê' },
+        { id: 'faults', icon: '🛠️', text: 'GV Báo hỏng thiết bị', badge: pending }
+      ]
+    },
+    {
+      label: 'SỔ QUẢN LÝ PHÒNG MÁY',
+      items: [
+        { id: 'm01', icon: '🖥️', text: 'Mẫu 01 · Danh mục thiết bị' },
+        { id: 'm02', icon: '💿', text: 'Mẫu 02 · Phần mềm & cấu hình' },
+        { id: 'm02a', icon: '🔍', text: 'Mẫu 02A · Kiểm tra từng máy' },
+        { id: 'm03', icon: '📅', text: 'Mẫu 03 · Kiểm tra theo tuần' },
+        { id: 'm04', icon: '🔧', text: 'Mẫu 04 · Bảo trì theo tháng' },
+        { id: 'm05', icon: '🚨', text: 'Mẫu 05 · Nhật ký sự cố' }
+      ]
+    },
+    {
+      label: 'BIÊN BẢN & TỔNG HỢP',
+      items: [
+        { id: 'm06', icon: '📝', text: 'Mẫu 06 · Kiểm tra trước kỳ thi' },
+        { id: 'm07', icon: '🤝', text: 'Mẫu 07 · Biên bản bàn giao' },
+        { id: 'm08', icon: '📑', text: 'Mẫu 08 · Tổng hợp cuối năm' }
+      ]
+    },
+    {
+      label: 'QUẢN TRỊ HỆ THỐNG',
+      items: [
+        { id: 'users', icon: '👥', text: 'Tài khoản giáo viên' }
+      ]
+    }
+  ];
+}
+
+function getTabTitle(tabId) {
+  for (const s of getMenuSections()) {
+    const f = s.items.find(i => i.id === tabId);
+    if (f) return f.text;
+  }
+  return 'Tổng quan & Thống kê';
+}
+
+function selectTab(tabId) {
+  if(!getMenuSections().some(s=>s.items.some(i=>i.id===tabId)))return;
+  uiState.tab = tabId;
+  uiState.mobileMenuOpen = false;
+  renderApp();
+}
+
+function toggleSidebarCollapse() {
+  uiState.sidebarCollapsed = !uiState.sidebarCollapsed;
+  renderApp();
+}
+
+function toggleMobileMenu(force) {
+  uiState.mobileMenuOpen = typeof force === 'boolean' ? force : !uiState.mobileMenuOpen;
+  renderApp();
+}
+
+/* =========================================================
+   RENDER: LOGIN SCREEN
+   ========================================================= */
+function renderLogin() {
+  return `
+    <div class="login-screen">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="school-crest">HTB</div>
+          <div>
+            <h1>QUẢN LÝ PHÒNG TIN HỌC</h1>
+            <p>Trường THPT Hồ Thị Bi · TP. Hồ Chí Minh</p>
+          </div>
+        </div>
+        <form onsubmit="handleLogin(event)">
+          ${needsSetup?'<div class="form-group"><label>Mã khởi tạo (SETUP_SECRET)</label><input id="setupSecret" type="password" class="form-control" required /></div>':''}
+          <div class="form-group">
+            <label>Tên đăng nhập</label>
+            <input id="loginUser" class="form-control" placeholder="Nhập tên đăng nhập..." required />
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu</label>
+            <input id="loginPass" ${needsSetup?'minlength="8" maxlength="128"':''} type="password" class="form-control" placeholder="Nhập mật khẩu..." required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;margin-top:4px;">
+            ${needsSetup?'Khởi tạo quản trị viên':'Đăng nhập hệ thống'}
+          </button>
+        </form>
+        <p style="font-size:12px;color:#475569">HTB QLPM V2.0.2 · Dữ liệu lưu trên Cloudflare D1. Không có tài khoản mặc định. ${API_BASE?'Phiên GitHub kết thúc khi tải lại trang.':''}</p>
+
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   RENDER: DASHBOARD
+   ========================================================= */
+function computeDashboardStats() {
+  const yd = getYearData();
+  let total = 0, good = 0, err = 0, backup = 0;
+  let totalInc = 0, fixedInc = 0;
+  const perRoom = allowedRooms().map(r => {
+    const rd = yd.rooms[r.id] || createEmptyRoomData(r.id);
+    const devices = rd.m01 || [];
+    const rTotal = devices.length;
+    const rGood = devices.filter(d => d.status === 'Tốt').length;
+    const rErr = devices.filter(d => d.status === 'Hỏng' || d.status === 'Lỗi').length;
+    const rBackup = devices.filter(d => d.status === 'Dự phòng').length;
+    const incs = rd.m05 || [];
+    const rInc = incs.length;
+    const rFixed = incs.filter(x => x.status === 'Đã khắc phục').length;
+    const rFaultPending = (yd.faultReports || []).filter(f => f.roomId === r.id && f.status !== 'Đã khắc phục').length;
+    total += rTotal; good += rGood; err += rErr; backup += rBackup;
+    totalInc += rInc; fixedInc += rFixed;
+    return { ...r, rTotal, rGood, rErr, rBackup, rInc, rFixed, rFaultPending };
+  });
+  const pendingFaults = countPendingFaults();
+  const readyPct = total ? Math.round(((good + backup) / total) * 100) : 0;
+  return { total, good, err, backup, totalInc, fixedInc, pendingFaults, readyPct, perRoom };
+}
+
+function renderDashboard() {
+  const st = computeDashboardStats();
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng số máy (4 phòng)</div>
+        <div class="kpi-value">${st.total}</div>
+        <div class="kpi-sub">Năm học ${esc(appState.activeYear)}</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Hoạt động tốt / Sẵn sàng</div>
+        <div class="kpi-value">${st.good} <span style="font-size:14px;color:#15803d;">(${st.readyPct}%)</span></div>
+        <div class="kpi-sub">Dự phòng: ${st.backup} máy</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Máy đang lỗi / hỏng</div>
+        <div class="kpi-value">${st.err}</div>
+        <div class="kpi-sub">Cần kiểm tra sửa chữa</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Báo hỏng GV chờ xử lý</div>
+        <div class="kpi-value">${st.pendingFaults}</div>
+        <div class="kpi-sub">Sự cố Mẫu 05: ${st.fixedInc}/${st.totalInc} đã xử lý</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="card">
+        <div class="card-header light"><h2>Tình trạng máy theo 4 phòng</h2></div>
+        <div class="card-body"><div class="chart-box"><canvas id="chartRooms"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header light"><h2>Sự cố ghi nhận theo tháng</h2></div>
+        <div class="card-body"><div class="chart-box"><canvas id="chartMonthly"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header light"><h2>Tỷ lệ khắc phục sự cố</h2></div>
+        <div class="card-body"><div class="chart-box"><canvas id="chartFixRate"></canvas></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Bảng tổng hợp tình trạng phòng máy — Năm học ${esc(appState.activeYear)}</h2>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Phòng máy</th>
+                <th>Tổng máy</th>
+                <th>Hoạt động tốt</th>
+                <th>Đang lỗi/hỏng</th>
+                <th>Dự phòng</th>
+                <th>Báo hỏng GV chờ</th>
+                <th>Sự cố Mẫu 05 (Đã xử lý/Tổng)</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${st.perRoom.map(r => `
+                <tr>
+                  <td><strong>${esc(r.name)}</strong></td>
+                  <td>${r.rTotal}</td>
+                  <td><span class="badge badge-ok">${r.rGood}</span></td>
+                  <td><span class="badge ${r.rErr > 0 ? 'badge-err' : 'badge-info'}">${r.rErr}</span></td>
+                  <td>${r.rBackup}</td>
+                  <td><span class="badge ${r.rFaultPending > 0 ? 'badge-warn' : 'badge-ok'}">${r.rFaultPending}</span></td>
+                  <td>${r.rFixed} / ${r.rInc}</td>
+                  <td>
+                    <button class="btn btn-sm" onclick="changeRoom('${r.id}'); selectTab('m01');">Mở sổ</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function mountCharts() {
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch (e) {} });
+  chartInstances = {};
+  if (uiState.tab !== 'dashboard' || typeof Chart === 'undefined') return;
+  const st = computeDashboardStats();
+  const yd = getYearData();
+
+  const ctx1 = document.getElementById('chartRooms');
+  if (ctx1) {
+    chartInstances.rooms = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: st.perRoom.map(r => r.name),
+        datasets: [
+          { label: 'Tốt', data: st.perRoom.map(r => r.rGood), backgroundColor: '#16a34a' },
+          { label: 'Lỗi/Hỏng', data: st.perRoom.map(r => r.rErr), backgroundColor: '#dc2626' },
+          { label: 'Dự phòng', data: st.perRoom.map(r => r.rBackup), backgroundColor: '#2563eb' }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+
+  const monthCounts = Array(12).fill(0);
+  allowedRooms().forEach(r => {
+    (yd.rooms[r.id]?.m05 || []).forEach(inc => {
+      const m = parseInt((inc.date || '').split('-')[1], 10);
+      if (m >= 1 && m <= 12) monthCounts[m - 1]++;
+    });
+  });
+  (yd.faultReports || []).filter(f=>!f.syncedM05).forEach(f => {
+    const m = parseInt((f.date || '').split('-')[1], 10);
+    if (m >= 1 && m <= 12) monthCounts[m - 1]++;
+  });
+
+  const ctx2 = document.getElementById('chartMonthly');
+  if (ctx2) {
+    chartInstances.monthly = new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'],
+        datasets: [{
+          label: 'Số sự cố / báo hỏng',
+          data: monthCounts,
+          borderColor: '#1d4ed8',
+          backgroundColor: 'rgba(29,78,216,0.12)',
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+
+  const ctx3 = document.getElementById('chartFixRate');
+  if (ctx3) {
+    const done = st.fixedInc + (yd.faultReports || []).filter(f => f.status === 'Đã khắc phục').length;
+    const open = (st.totalInc - st.fixedInc) + st.pendingFaults;
+    chartInstances.fix = new Chart(ctx3, {
+      type: 'doughnut',
+      data: {
+        labels: ['Đã khắc phục', 'Đang xử lý / Mới'],
+        datasets: [{ data: [done || 0, open || 0], backgroundColor: ['#16a34a', '#f59e0b'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+}
+
+/* =========================================================
+   RENDER: GV BÁO HỎNG THIẾT BỊ
+   ========================================================= */
+function renderFaults() {
+  const yd = getYearData();
+  const list = yd.faultReports || [];
+  const filtered = list.filter(f => uiState.faultFilter === 'ALL' || f.status === uiState.faultFilter);
+  const rd = getRoomData(uiState.roomId);
+  const deviceOptions = [
+    ...(rd.m01 || []).map(d => `${d.code} (${d.name})`),
+    ...COMMON_DEVICES
+  ];
+
+  return `
+    <div class="card no-print">
+      <div class="card-header">
+        <h2>🛠️ Giáo viên báo hỏng thiết bị phòng máy</h2>
+      </div>
+      <div class="card-body">
+        <form onsubmit="submitFaultReport(event)">
+          <div class="form-grid-4">
+            <div class="form-group">
+              <label>Phòng máy *</label>
+              <select id="fRoom" class="form-control" onchange="changeRoom(this.value)">
+                ${allowedRooms().map(r => `<option value="${r.id}" ${r.id === uiState.roomId ? 'selected' : ''}>${r.name}${currentUser.rooms?.includes(r.id) ? ' ★' : ''}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Mã máy / Thiết bị gặp lỗi *</label>
+              <input id="fDevice" list="deviceSuggestList" class="form-control" placeholder="VD: PM1-M05 hoặc Máy chiếu" required />
+              <datalist id="deviceSuggestList">
+                ${deviceOptions.map(o => `<option value="${esc(o)}"></option>`).join('')}
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label>Mức độ ưu tiên</label>
+              <select id="fSeverity" class="form-control">
+                <option value="Bình thường">Bình thường</option>
+                <option value="Khẩn cấp">Khẩn cấp (Ảnh hưởng tiết dạy)</option>
+                <option value="Nhẹ">Nhẹ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tiết / Lớp đang dạy</label>
+              <input id="fPeriod" class="form-control" placeholder="VD: Tiết 3 - Lớp 10A2" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Mô tả chi tiết tình trạng hư hỏng *</label>
+              <input id="fDesc" class="form-control" placeholder="VD: Không lên màn hình, mất kết nối mạng LAN, hỏng bàn phím..." required />
+            </div>
+            <div class="form-group">
+              <label>Giáo viên báo hỏng</label>
+              <input id="fReporter" class="form-control" value="${esc(currentUser.fullName)}" ${isAdmin() ? '' : 'readonly'} />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-danger">+ Gửi phiếu báo hỏng</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header light">
+        <h2>Danh sách phiếu báo hỏng (${filtered.length})</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${['ALL','Mới','Đang sửa','Đã khắc phục'].map(s => `
+            <button class="btn btn-sm ${uiState.faultFilter === s ? 'btn-primary' : ''}" onclick="uiState.faultFilter='${s}'; renderApp();">
+              ${s === 'ALL' ? 'Tất cả' : s}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Ngày</th>
+                <th>Phòng</th>
+                <th>Thiết bị</th>
+                <th>Mức độ</th>
+                <th>Mô tả & Tiết/Lớp</th>
+                <th>GV báo</th>
+                <th>Trạng thái</th>
+                ${isAdmin() ? '<th class="no-print">Xử lý</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.length === 0 ? `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:18px;">Chưa có phiếu báo hỏng nào.</td></tr>` : filtered.map(f => `
+                <tr>
+                  <td><strong>${esc(f.id)}</strong></td>
+                  <td>${esc(f.date)}</td>
+                  <td>${esc(getRoomName(f.roomId))}</td>
+                  <td><strong>${esc(f.device)}</strong></td>
+                  <td><span class="badge ${f.severity === 'Khẩn cấp' ? 'badge-err' : f.severity === 'Nhẹ' ? 'badge-info' : 'badge-warn'}">${esc(f.severity)}</span></td>
+                  <td>${esc(f.desc)}${f.period ? `<div style="font-size:11.5px;color:#64748b;">${esc(f.period)}</div>` : ''}</td>
+                  <td>${esc(f.reporter)}</td>
+                  <td>
+                    <span class="badge ${f.status === 'Đã khắc phục' ? 'badge-ok' : f.status === 'Đang sửa' ? 'badge-warn' : 'badge-err'}">${esc(f.status)}</span>
+                    ${f.syncedM05 ? `<div style="font-size:11px;color:#15803d;margin-top:2px;">✓ Đã vào Mẫu 05</div>` : ''}
+                  </td>
+                  ${isAdmin() ? `
+                    <td class="no-print" style="white-space:nowrap;">
+                      <select style="width:auto;margin-right:4px;" onchange="updateFaultStatus(${jsArg(f.id)}, this.value)">
+                        <option ${f.status==='Mới'?'selected':''}>Mới</option>
+                        <option ${f.status==='Đang sửa'?'selected':''}>Đang sửa</option>
+                        <option ${f.status==='Đã khắc phục'?'selected':''}>Đã khắc phục</option>
+                      </select>
+                      ${!f.syncedM05 ? `<button class="btn btn-sm btn-primary" onclick="syncFaultToM05(${jsArg(f.id)})">→ Mẫu 05</button>` : ''}
+                      <button class="btn btn-sm" onclick="deleteFault(${jsArg(f.id)})">🗑️</button>
+                    </td>
+                  ` : ''}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function submitFaultReport(e){
+ e.preventDefault();if(loading)return;loading=true;
+ const btn=e.submitter;if(btn)btn.disabled=true;
+ try{
+  if(!await flush())throw new Error('Xử lý thay đổi chưa lưu trước.');
+  faultRequestId ||= 'BH-'+crypto.randomUUID();
+  const j=await api('fault',{id:faultRequestId,year:appState.activeYear,roomId:document.getElementById('fRoom').value,device:document.getElementById('fDevice').value,desc:document.getElementById('fDesc').value,period:document.getElementById('fPeriod').value,severity:document.getElementById('fSeverity').value});
+  appState.years[appState.activeYear]=j.data;revision=j.revision;faultRequestId=null;setSync('Đã lưu D1 · v'+revision);renderApp();showToast('Đã gửi phiếu báo hỏng.');
+ }catch(err){showToast(err.message);}finally{loading=false;if(btn)btn.disabled=false;}
+}
+
+
+function updateFaultStatus(id, status) {
+  const yd = getYearData();
+  const f = yd.faultReports.find(x => x.id === id);
+  if (f) {
+    f.status = status;
+    const linked=getRoomData(f.roomId).m05.find(x=>x.code==='SC-'+f.id);
+    if(linked){linked.status=status==='Đã khắc phục'?'Đã khắc phục':'Đang xử lý';if(status==='Đã khắc phục'&&!linked.doneDate)linked.doneDate=todayISO();}
+    saveState(`Đã cập nhật trạng thái: ${status}`);
+    renderApp();
+  }
+}
+
+function syncFaultToM05(id) {
+  const yd = getYearData();
+  const f = yd.faultReports.find(x => x.id === id);
+  if (!f || f.syncedM05) return;
+  const rd = getRoomData(f.roomId);
+  if (!rd.m05) rd.m05 = [];
+  rd.m05.unshift({
+    code: `SC-${f.id}`,
+    date: f.date,
+    device: f.device,
+    desc: `${f.desc}${f.period ? ' (' + f.period + ')' : ''} — GV báo: ${f.reporter}`,
+    action: '',
+    doneDate: '',
+    status: f.status === 'Đã khắc phục' ? 'Đã khắc phục' : 'Đang xử lý',
+    confirm: ''
+  });
+  f.syncedM05 = true;
+  if (f.status === 'Mới') f.status = 'Đang sửa';
+  saveState(`Đã chuyển ${f.id} sang Mẫu 05 (${getRoomName(f.roomId)})!`);
+  renderApp();
+}
+
+function deleteFault(id) {
+  if (!confirm('Xóa phiếu báo hỏng này?')) return;
+  const yd = getYearData();
+  yd.faultReports = yd.faultReports.filter(x => x.id !== id);
+  saveState('Đã xóa phiếu báo hỏng');
+  renderApp();
+}
+
+/* =========================================================
+   RENDER: MẪU 01 - DANH MỤC MÁY TÍNH & THIẾT BỊ
+   ========================================================= */
+function renderM01() {
+  const rd = getRoomData();
+  const readonly = !isAdmin();
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2>MẪU 01 · DANH MỤC MÁY TÍNH VÀ THIẾT BỊ (${getRoomName(uiState.roomId)})</h2>
+        ${!readonly ? `
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="init45Machines()">⚡ Khởi tạo nhanh 45 máy</button>
+            <button class="btn btn-sm btn-success" onclick="addM01Row()">+ Thêm thiết bị</button>
+          </div>
+        ` : ''}
+      </div>
+      <div class="card-body">
+        ${printHeaderHTML('MẪU 01', 'DANH MỤC MÁY TÍNH VÀ THIẾT BỊ')}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">STT</th>
+                <th style="width:120px;">Mã máy / thiết bị</th>
+                <th>Tên thiết bị / vị trí</th>
+                <th>Cấu hình hoặc thông số</th>
+                <th style="width:150px;">Mã tài sản / serial</th>
+                <th style="width:125px;">Tình trạng</th>
+                ${!readonly ? '<th class="no-print" style="width:55px;">Xóa</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${(rd.m01 || []).map((row, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td><input type="text" value="${esc(row.code)}" ${readonly?'disabled':''} onchange="updateM01(${idx},'code',this.value)" /></td>
+                  <td><input type="text" value="${esc(row.name)}" ${readonly?'disabled':''} onchange="updateM01(${idx},'name',this.value)" /></td>
+                  <td><input type="text" value="${esc(row.spec)}" ${readonly?'disabled':''} onchange="updateM01(${idx},'spec',this.value)" /></td>
+                  <td><input type="text" value="${esc(row.serial)}" ${readonly?'disabled':''} onchange="updateM01(${idx},'serial',this.value)" /></td>
+                  <td>
+                    <select ${readonly?'disabled':''} onchange="updateM01(${idx},'status',this.value)">
+                      <option value="Chưa kiểm tra" ${row.status==='Chưa kiểm tra'?'selected':''}>Chưa kiểm tra</option>
+                      <option value="Tốt" ${row.status==='Tốt'?'selected':''}>Tốt</option>
+                      <option value="Hỏng" ${row.status==='Hỏng'||row.status==='Lỗi'?'selected':''}>Hỏng</option>
+                      <option value="Dự phòng" ${row.status==='Dự phòng'?'selected':''}>Dự phòng</option>
+                    </select>
+                  </td>
+                  ${!readonly ? `<td class="no-print"><button class="btn btn-sm" onclick="delM01(${idx})">🗑️</button></td>` : ''}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Ghi chú (máy dự phòng, thiết bị hỏng hoặc thay đổi):</label>
+          <textarea class="form-control" rows="2" ${readonly?'disabled':''} onchange="getRoomData().m01Note=this.value; saveState();">${esc(rd.m01Note)}</textarea>
+        </div>
+        ${printSignHTML()}
+      </div>
+    </div>
+  `;
+}
+
+function updateM01(idx, field, val) {
+  const rd=getRoomData();if(field==='code'){
+ val=val.trim();if(!val||['__proto__','constructor','prototype'].includes(val.toLowerCase())||rd.m01.some((d,i)=>i!==idx&&d.code.toUpperCase()===val.toUpperCase())){renderApp();return showToast('Mã thiết bị không hợp lệ hoặc đã tồn tại.');}
+ const old=rd.m01[idx].code;if(rd.m02aRows[old]){rd.m02aRows[val]=rd.m02aRows[old];delete rd.m02aRows[old];}
+ }rd.m01[idx][field] = val;
+  saveState();
+}
+function addM01Row() {
+  const rd = getRoomData();
+  let n=1;while(rd.m01.some(d=>d.code===`${uiState.roomId}-M${String(n).padStart(2,'0')}`))n++;
+  rd.m01.push({
+    id: `${uiState.roomId}_${Date.now()}`,
+    code: `${uiState.roomId}-M${String(n).padStart(2, '0')}`,
+    name: `Máy học sinh ${String(n).padStart(2, '0')}`,
+    spec: '',
+    serial: '',
+    status: 'Chưa kiểm tra'
+  });
+  saveState('Đã thêm thiết bị mới');
+  renderApp();
+}
+function delM01(idx) {
+  getRoomData().m01.splice(idx, 1);
+  saveState('Đã xóa dòng');
+  renderApp();
+}
+function init45Machines() {
+  if (!confirm(`Khởi tạo 45 máy chuẩn cho ${getRoomName(uiState.roomId)}? Danh sách hiện tại của phòng này sẽ được thay thế.`)) return;
+  getRoomData().m01 = createSampleDevices(uiState.roomId, 45);
+  saveState('Đã khởi tạo 45 máy tính chuẩn!');
+  renderApp();
+}
+
+/* =========================================================
+   RENDER: MẪU 02 - PHẦN MỀM & CẤU HÌNH
+   ========================================================= */
+function renderM02() {
+  const rd = getRoomData();
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2>MẪU 02 · DANH MỤC PHẦN MỀM VÀ CẤU HÌNH (${getRoomName(uiState.roomId)})</h2>
+        <button class="btn btn-sm btn-success no-print" onclick="addM02Row()">+ Thêm phần mềm</button>
+      </div>
+      <div class="card-body">
+        ${printHeaderHTML('MẪU 02', 'DANH MỤC PHẦN MỀM VÀ CẤU HÌNH')}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">STT</th>
+                <th>Tên phần mềm / hệ điều hành</th>
+                <th style="width:120px;">Phiên bản</th>
+                <th>Máy / nhóm máy áp dụng</th>
+                <th>Mục đích / tình trạng bản quyền</th>
+                <th>Ghi chú</th>
+                <th class="no-print" style="width:55px;">Xóa</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(rd.m02 || []).map((row, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td><input type="text" value="${esc(row.name)}" onchange="getRoomData().m02[${idx}].name=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(row.version)}" onchange="getRoomData().m02[${idx}].version=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(row.scope)}" onchange="getRoomData().m02[${idx}].scope=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(row.purpose)}" onchange="getRoomData().m02[${idx}].purpose=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(row.note)}" onchange="getRoomData().m02[${idx}].note=this.value; saveState();" /></td>
+                  <td class="no-print"><button class="btn btn-sm" onclick="getRoomData().m02.splice(${idx},1); saveState(); renderApp();">🗑️</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Cấu hình chuẩn / vị trí bản sao phục hồi (không ghi mật khẩu):</label>
+          <textarea class="form-control" rows="2" onchange="getRoomData().m02Recovery=this.value; saveState();">${esc(rd.m02Recovery)}</textarea>
+        </div>
+        ${printSignHTML()}
+      </div>
+    </div>
+  `;
+}
+function addM02Row() {
+  getRoomData().m02.push({ name: '', version: '', scope: 'Tất cả máy', purpose: '', note: '' });
+  saveState();
+  renderApp();
+}
+
+/* =========================================================
+   RENDER: MẪU 02A - KIỂM TRA CHI TIẾT TỪNG MÁY
+   ========================================================= */
+function renderM02A() {
+  const rd = getRoomData();
+  const cols = ['boot', 'screen', 'keyboard', 'mouse', 'net', 'soft'];
+  let checked = 0, passed = 0, failed = 0;
+
+  const rowsHTML = (rd.m01 || []).map((dev, idx) => {
+    const rec = rd.m02aRows[dev.code] || { boot: '', screen: '', keyboard: '', mouse: '', net: '', soft: '', note: '' };
+    const vals = cols.map(c => rec[c] || '');
+    const hasAny = vals.some(v => v !== '');
+    const hasK = vals.some(v => v === 'K');
+    if (hasAny) {
+      checked++;
+      if (hasK) failed++; else passed++;
+    }
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${esc(dev.code)}</strong></td>
+        ${cols.map(c => {
+          const v = rec[c] || '';
+          const cls = v === 'Đ' ? 'val-D' : v === 'K' ? 'val-K' : v === 'KAD' ? 'val-KAD' : '';
+          return `<td style="text-align:center;"><button class="tri-btn ${cls}" onclick="toggleM02A(${jsArg(dev.code)},'${c}')">${safeTri(v)}</button></td>`;
+        }).join('')}
+        <td><input type="text" value="${esc(rec.note || '')}" placeholder="Mã sự cố / xử lý..." onchange="setM02ANote(${jsArg(dev.code)}, this.value)" /></td>
+      </tr>
+    `;
+  }).join('');
+
+  const unchecked = (rd.m01 || []).length - checked;
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2>MẪU 02A · BẢNG KIỂM TRA CHI TIẾT TỪNG MÁY TÍNH (${getRoomName(uiState.roomId)})</h2>
+        <button class="btn btn-sm btn-success no-print" onclick="markAllM02APass()">✓ Đánh dấu tất cả Đạt (Đ)</button>
+      </div>
+      <div class="card-body">
+        ${printHeaderHTML('MẪU 02A', 'BẢNG KIỂM TRA CHI TIẾT TỪNG MÁY TÍNH')}
+        <div class="form-grid-3" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>Ngày kiểm tra</label>
+            <input type="date" class="form-control" value="${esc(rd.m02aDate)}" onchange="getRoomData().m02aDate=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Đợt kiểm tra</label>
+            <input type="text" class="form-control" value="${esc(rd.m02aRound)}" onchange="getRoomData().m02aRound=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Thống kê nhanh</label>
+            <div style="padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:12.5px;">
+              Đã KT: <b>${checked}</b> · Đạt: <b style="color:#15803d;">${passed}</b> · Lỗi: <b style="color:#b91c1c;">${failed}</b> · Chưa KT: <b>${unchecked}</b>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:12px;color:#475569;margin:0 0 8px;">Nhấn vào từng ô để chuyển nhanh: <b>— → Đ (Đạt) → K (Không đạt) → KAD (Không áp dụng)</b>.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">STT</th>
+                <th style="width:110px;">Mã máy</th>
+                <th style="text-align:center;">Khởi động</th>
+                <th style="text-align:center;">Màn hình</th>
+                <th style="text-align:center;">Bàn phím</th>
+                <th style="text-align:center;">Chuột</th>
+                <th style="text-align:center;">Mạng</th>
+                <th style="text-align:center;">Phần mềm</th>
+                <th>Kết quả / lỗi / xử lý</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+          </table>
+        </div>
+        ${printSignHTML()}
+      </div>
+    </div>
+  `;
+}
+
+function toggleM02A(code, col) {
+  const rd = getRoomData();
+  if (!rd.m02aRows[code]) rd.m02aRows[code] = { boot:'', screen:'', keyboard:'', mouse:'', net:'', soft:'', note:'' };
+  rd.m02aRows[code][col] = nextTriState(rd.m02aRows[code][col]);
+  saveState();
+  renderApp();
+}
+function setM02ANote(code, val) {
+  const rd = getRoomData();
+  if (!rd.m02aRows[code]) rd.m02aRows[code] = { boot:'', screen:'', keyboard:'', mouse:'', net:'', soft:'', note:'' };
+  rd.m02aRows[code].note = val;
+  saveState();
+}
+function markAllM02APass() {
+  const rd = getRoomData();
+  (rd.m01 || []).forEach(dev => {
+    const oldNote = rd.m02aRows[dev.code]?.note || '';
+    rd.m02aRows[dev.code] = { boot:'Đ', screen:'Đ', keyboard:'Đ', mouse:'Đ', net:'Đ', soft:'Đ', note: oldNote };
+  });
+  saveState('Đã đánh dấu toàn bộ máy Đạt (Đ)');
+  renderApp();
+}
+
+/* =========================================================
+   RENDER: MẪU 03 - KIỂM TRA THEO TUẦN (35 + 2)
+   ========================================================= */
+function getWeekRecord() {
+  const rd = getRoomData();
+  const w = uiState.m03Week;
+  if (!rd.m03[w]) {
+    rd.m03[w] = {
+      fromDate: '', toDate: '',
+      rows: M03_ITEMS.map(() => ({ days: { T2:'',T3:'',T4:'',T5:'',T6:'',T7:'',CN:'' }, note: '' })),
+      summary: ''
+    };
+  }
+  return rd.m03[w];
+}
+
+function renderM03() {
+  const wk = getWeekRecord();
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2>MẪU 03 · KIỂM TRA PHÒNG MÁY THEO TUẦN (${esc(uiState.m03Week)} · ${getRoomName(uiState.roomId)})</h2>
+        <div class="no-print" style="display:flex;gap:8px;align-items:center;">
+          <select style="padding:5px 8px;border-radius:6px;border:none;font-weight:700;" onchange="uiState.m03Week=this.value; renderApp();">
+            ${WEEKS.map(w => `<option value="${w}" ${w===uiState.m03Week?'selected':''}>${w}</option>`).join('')}
+          </select>
+          <button class="btn btn-sm btn-success" onclick="markWeekAllPass()">✓ Điền Đ (T2-T6)</button>
+        </div>
+      </div>
+      <div class="card-body">
+        ${printHeaderHTML('MẪU 03', `BẢNG KIỂM TRA PHÒNG MÁY THEO TUẦN — ${uiState.m03Week.toUpperCase()}`)}
+        <div class="form-grid-2" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>Từ ngày</label>
+            <input type="date" class="form-control" value="${esc(wk.fromDate)}" onchange="getWeekRecord().fromDate=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Đến ngày</label>
+            <input type="date" class="form-control" value="${esc(wk.toDate)}" onchange="getWeekRecord().toDate=this.value; saveState();" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">STT</th>
+                <th>Nội dung kiểm tra</th>
+                ${DAYS.map(d => `<th style="text-align:center;width:54px;">${d}</th>`).join('')}
+                <th style="min-width:170px;">Mã máy lỗi / ghi chú</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${M03_ITEMS.map((label, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td>${esc(label)}</td>
+                  ${DAYS.map(d => {
+                    const v = wk.rows[idx].days[d] || '';
+                    const cls = v === 'Đ' ? 'val-D' : v === 'K' ? 'val-K' : v === 'KAD' ? 'val-KAD' : '';
+                    return `<td style="text-align:center;"><button class="tri-btn ${cls}" onclick="toggleM03(${idx},'${d}')">${safeTri(v)}</button></td>`;
+                  }).join('')}
+                  <td><input type="text" value="${esc(wk.rows[idx].note)}" onchange="getWeekRecord().rows[${idx}].note=this.value; saveState();" /></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Sự cố, mã nhật ký theo dõi, biện pháp xử lý & Kết quả cuối tuần:</label>
+          <textarea class="form-control" rows="2" onchange="getWeekRecord().summary=this.value; saveState();">${esc(wk.summary)}</textarea>
+        </div>
+        ${printSignHTML()}
+      </div>
+    </div>
+  `;
+}
+
+function toggleM03(idx, day) {
+  const wk = getWeekRecord();
+  wk.rows[idx].days[day] = nextTriState(wk.rows[idx].days[day]);
+  saveState();
+  renderApp();
+}
+function markWeekAllPass() {
+  const wk = getWeekRecord();
+  wk.rows.forEach(r => { ['T2','T3','T4','T5','T6'].forEach(d => { r.days[d] = 'Đ'; }); });
+  saveState('Đã điền Đạt (Đ) từ Thứ 2 đến Thứ 6');
+  renderApp();
+}
+
+/* =========================================================
+   RENDER: MẪU 04 - BẢO TRÌ ĐỊNH KỲ THEO THÁNG (10 KỲ)
+   ========================================================= */
+function getMonthRecord() {
+  const rd = getRoomData();
+  const k = String(uiState.m04Month);
+  if (!rd.m04[k]) {
+    rd.m04[k] = {
+      monthText: `Tháng ${k}`,
+      date: todayISO(),
+      rows: M04_ITEMS.map(() => ({ status: '', note: '' })),
+      proposal: '',
+      deadline: '',
+      follower: ''
+    };
+  }
+  return rd.m04[k];
+}
+
+function renderM04() {
+  const rec = getMonthRecord();
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2>MẪU 04 · KIỂM TRA, BẢO TRÌ ĐỊNH KỲ — KỲ ${String(uiState.m04Month).padStart(2,'0')} (${getRoomName(uiState.roomId)})</h2>
+        <div class="no-print" style="display:flex;gap:8px;align-items:center;">
+          <select style="padding:5px 8px;border-radius:6px;border:none;font-weight:700;" onchange="uiState.m04Month=Number(this.value); renderApp();">
+            ${Array.from({length:10},(_,i)=>i+1).map(m => `<option value="${m}" ${m===uiState.m04Month?'selected':''}>Kỳ kiểm tra thứ ${String(m).padStart(2,'0')}</option>`).join('')}
+          </select>
+          <button class="btn btn-sm btn-success" onclick="markM04AllPass()">✓ Tất cả Đạt</button>
+        </div>
+      </div>
+      <div class="card-body">
+        ${printHeaderHTML('MẪU 04', `BẢNG KIỂM TRA, BẢO TRÌ ĐỊNH KỲ — KỲ THỨ ${String(uiState.m04Month).padStart(2,'0')}`)}
+        <div class="form-grid-3" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>Tháng thực hiện</label>
+            <input type="text" class="form-control" value="${esc(rec.monthText)}" onchange="getMonthRecord().monthText=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Ngày thực hiện</label>
+            <input type="date" class="form-control" value="${esc(rec.date)}" onchange="getMonthRecord().date=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Người theo dõi</label>
+            <input type="text" class="form-control" value="${esc(rec.follower)}" onchange="getMonthRecord().follower=this.value; saveState();" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">STT</th>
+                <th>Nội dung kiểm tra / bảo trì</th>
+                <th style="width:120px;text-align:center;">Kết quả (Đ/K/KAD)</th>
+                <th>Kết quả / mã thiết bị / xử lý</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${M04_ITEMS.map((label, idx) => {
+                const v = rec.rows[idx].status || '';
+                const cls = v === 'Đ' ? 'val-D' : v === 'K' ? 'val-K' : v === 'KAD' ? 'val-KAD' : '';
+                const text = v === 'Đ' ? 'Đạt' : v === 'K' ? 'Chưa đạt' : v === 'KAD' ? 'KAD' : '—';
+                return `
+                  <tr>
+                    <td>${idx + 1}</td>
+                    <td>${esc(label)}</td>
+                    <td style="text-align:center;"><button class="tri-btn ${cls}" style="min-width:78px;" onclick="toggleM04(${idx})">${text}</button></td>
+                    <td><input type="text" value="${esc(rec.rows[idx].note)}" onchange="getMonthRecord().rows[${idx}].note=this.value; saveState();" /></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="form-grid-2" style="margin-top:12px;">
+          <div class="form-group">
+            <label>Thiết bị cần sửa chữa, thay thế hoặc đề xuất bổ sung:</label>
+            <textarea class="form-control" rows="2" onchange="getMonthRecord().proposal=this.value; saveState();">${esc(rec.proposal)}</textarea>
+          </div>
+          <div class="form-group">
+            <label>Hạn xử lý dự kiến:</label>
+            <input type="date" class="form-control" value="${esc(rec.deadline)}" onchange="getMonthRecord().deadline=this.value; saveState();" />
+          </div>
+        </div>
+        ${printSignHTML()}
+      </div>
+    </div>
+  `;
+}
+
+function toggleM04(idx) {
+  const rec = getMonthRecord();
+  rec.rows[idx].status = nextTriState(rec.rows[idx].status);
+  saveState();
+  renderApp();
+}
+function markM04AllPass() {
+  getMonthRecord().rows.forEach(r => r.status = 'Đ');
+  saveState('Đã đánh dấu toàn bộ nội dung Đạt');
+  renderApp();
+}
+
+/* =========================================================
+   RENDER: MẪU 05 - NHẬT KÝ SỰ CỐ & SỬA CHỮA
+   ========================================================= */
+function renderM05() {
+  const rd = getRoomData();
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2>MẪU 05 · NHẬT KÝ SỰ CỐ VÀ SỬA CHỮA (${getRoomName(uiState.roomId)})</h2>
+        <button class="btn btn-sm btn-success no-print" onclick="addM05Row()">+ Ghi nhận sự cố</button>
+      </div>
+      <div class="card-body">
+        ${printHeaderHTML('MẪU 05', 'NHẬT KÝ SỰ CỐ VÀ SỬA CHỮA')}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:105px;">Mã sự cố</th>
+                <th style="width:125px;">Ngày</th>
+                <th style="width:120px;">Mã máy / TB</th>
+                <th>Mô tả sự cố</th>
+                <th>Biện pháp / người xử lý</th>
+                <th style="width:125px;">Ngày hoàn tất</th>
+                <th style="width:130px;">Kết quả</th>
+                <th style="width:110px;">Xác nhận</th>
+                <th class="no-print" style="width:55px;">Xóa</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(rd.m05 || []).length === 0 ? `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:18px;">Chưa có sự cố nào được ghi nhận ở phòng này.</td></tr>` : rd.m05.map((row, idx) => `
+                <tr>
+                  <td><input type="text" value="${esc(row.code)}" onchange="getRoomData().m05[${idx}].code=this.value; saveState();" /></td>
+                  <td><input type="date" value="${esc(row.date)}" onchange="getRoomData().m05[${idx}].date=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(row.device)}" onchange="getRoomData().m05[${idx}].device=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(row.desc)}" onchange="getRoomData().m05[${idx}].desc=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(row.action)}" onchange="getRoomData().m05[${idx}].action=this.value; saveState();" /></td>
+                  <td><input type="date" value="${esc(row.doneDate)}" onchange="getRoomData().m05[${idx}].doneDate=this.value; saveState();" /></td>
+                  <td>
+                    <select onchange="getRoomData().m05[${idx}].status=this.value; saveState();">
+                      <option value="Đang xử lý" ${row.status==='Đang xử lý'?'selected':''}>Đang xử lý</option>
+                      <option value="Đã khắc phục" ${row.status==='Đã khắc phục'?'selected':''}>Đã khắc phục</option>
+                      <option value="Chuyển cấp" ${row.status==='Chuyển cấp'?'selected':''}>Chuyển cấp</option>
+                    </select>
+                  </td>
+                  <td><input type="text" value="${esc(row.confirm)}" onchange="getRoomData().m05[${idx}].confirm=this.value; saveState();" /></td>
+                  <td class="no-print"><button class="btn btn-sm" onclick="getRoomData().m05.splice(${idx},1); saveState(); renderApp();">🗑️</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        ${printSignHTML()}
+      </div>
+    </div>
+  `;
+}
+function addM05Row() {
+  const rd = getRoomData();
+  const n = (rd.m05 || []).length + 1;
+  rd.m05.unshift({
+    code: `SC-${uiState.roomId}-${String(n).padStart(3,'0')}`,
+    date: todayISO(),
+    device: `${uiState.roomId}-M01`,
+    desc: '',
+    action: '',
+    doneDate: '',
+    status: 'Đang xử lý',
+    confirm: ''
+  });
+  saveState('Đã thêm dòng sự cố mới');
+  renderApp();
+}
+
+/* =========================================================
+   RENDER: MẪU 06 - KIỂM TRA TRƯỚC KỲ THI
+   ========================================================= */
+function renderM06() {
+  const m6 = getRoomData().m06;
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2>MẪU 06 · BẢNG KIỂM TRA KỸ THUẬT TRƯỚC KỲ THI (${getRoomName(uiState.roomId)})</h2>
+      </div>
+      <div class="card-body">
+        ${printHeaderHTML('MẪU 06', 'BẢNG KIỂM TRA KỸ THUẬT TRƯỚC KỲ THI')}
+        <div class="form-grid-4" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>Kỳ thi / đợt kiểm tra</label>
+            <input class="form-control" value="${esc(m6.examName)}" onchange="getRoomData().m06.examName=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Ngày kiểm tra</label>
+            <input type="date" class="form-control" value="${esc(m6.date)}" onchange="getRoomData().m06.date=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Số máy yêu cầu / sẵn sàng</label>
+            <div style="display:flex;gap:6px;">
+              <input type="number" class="form-control" value="${esc(m6.reqCount)}" onchange="getRoomData().m06.reqCount=this.value; saveState();" />
+              <input type="number" class="form-control" value="${esc(m6.readyCount)}" onchange="getRoomData().m06.readyCount=this.value; saveState();" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Số máy dự phòng</label>
+            <input type="number" class="form-control" value="${esc(m6.backupCount)}" onchange="getRoomData().m06.backupCount=this.value; saveState();" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">STT</th>
+                <th>Nội dung kiểm tra</th>
+                <th style="width:120px;text-align:center;">Kết quả</th>
+                <th>Ghi chú / biện pháp</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${m6.rows.map((r, idx) => {
+                const v = r.status || '';
+                const cls = v === 'Đ' ? 'val-D' : v === 'K' ? 'val-K' : v === 'KAD' ? 'val-KAD' : '';
+                const text = v === 'Đ' ? 'Đạt' : v === 'K' ? 'Chưa đạt' : v === 'KAD' ? 'KAD' : '—';
+                return `
+                  <tr>
+                    <td>${idx + 1}</td>
+                    <td>${esc(r.item)}</td>
+                    <td style="text-align:center;"><button class="tri-btn ${cls}" style="min-width:78px;" onclick="getRoomData().m06.rows[${idx}].status=nextTriState(getRoomData().m06.rows[${idx}].status); saveState(); renderApp();">${text}</button></td>
+                    <td><input type="text" value="${esc(r.note)}" onchange="getRoomData().m06.rows[${idx}].note=this.value; saveState();" /></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="form-grid-2" style="margin-top:12px;">
+          <div class="form-group">
+            <label>Kết luận kỹ thuật / nội dung cần khắc phục trước kỳ thi:</label>
+            <textarea class="form-control" rows="2" onchange="getRoomData().m06.conclusion=this.value; saveState();">${esc(m6.conclusion)}</textarea>
+          </div>
+          <div class="form-group">
+            <label>Thời điểm kiểm tra lại (nếu cần):</label>
+            <input class="form-control" value="${esc(m6.recheckTime)}" onchange="getRoomData().m06.recheckTime=this.value; saveState();" />
+          </div>
+        </div>
+        ${printSignHTML('Người kiểm tra kỹ thuật', 'Đại diện bộ phận tổ chức thi')}
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   RENDER: MẪU 07 - BIÊN BẢN BÀN GIAO
+   ========================================================= */
+function renderM07() {
+  const m7 = getRoomData().m07;
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2>MẪU 07 · BIÊN BẢN BÀN GIAO PHÒNG MÁY (${getRoomName(uiState.roomId)})</h2>
+      </div>
+      <div class="card-body">
+        ${printHeaderHTML('MẪU 07', 'BIÊN BẢN BÀN GIAO PHÒNG MÁY')}
+        <div class="form-grid-2" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>Ngày bàn giao</label>
+            <input type="date" class="form-control" value="${esc(m7.date)}" onchange="getRoomData().m07.date=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Lý do bàn giao</label>
+            <input class="form-control" value="${esc(m7.reason)}" onchange="getRoomData().m07.reason=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Bên giao & Chức vụ</label>
+            <div style="display:flex;gap:6px;">
+              <input class="form-control" placeholder="Họ tên bên giao" value="${esc(m7.giver)}" onchange="getRoomData().m07.giver=this.value; saveState();" />
+              <input class="form-control" placeholder="Chức vụ" value="${esc(m7.giverRole)}" onchange="getRoomData().m07.giverRole=this.value; saveState();" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Bên nhận & Chức vụ</label>
+            <div style="display:flex;gap:6px;">
+              <input class="form-control" placeholder="Họ tên bên nhận" value="${esc(m7.receiver)}" onchange="getRoomData().m07.receiver=this.value; saveState();" />
+              <input class="form-control" placeholder="Chức vụ" value="${esc(m7.receiverRole)}" onchange="getRoomData().m07.receiverRole=this.value; saveState();" />
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">STT</th>
+                <th>Nội dung bàn giao</th>
+                <th>Số lượng / tình trạng</th>
+                <th>Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${m7.rows.map((r, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td>${esc(r.item)}</td>
+                  <td><input type="text" value="${esc(r.qty)}" onchange="getRoomData().m07.rows[${idx}].qty=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(r.note)}" onchange="getRoomData().m07.rows[${idx}].note=this.value; saveState();" /></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Ý kiến, tồn tại và trách nhiệm tiếp tục xử lý:</label>
+          <textarea class="form-control" rows="2" onchange="getRoomData().m07.note=this.value; saveState();">${esc(m7.note)}</textarea>
+        </div>
+        ${printSignHTML('Người bàn giao', 'Người nhận bàn giao')}
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   RENDER: MẪU 08 - TỔNG HỢP CUỐI NĂM HỌC
+   ========================================================= */
+function renderM08() {
+  const m8 = getRoomData().m08;
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2>MẪU 08 · TỔNG HỢP TÌNH TRẠNG CUỐI NĂM HỌC (${getRoomName(uiState.roomId)})</h2>
+        <button class="btn btn-sm btn-success no-print" onclick="autoAggregateM08()">⚡ Tự động tổng hợp số liệu</button>
+      </div>
+      <div class="card-body">
+        ${printHeaderHTML('MẪU 08', 'TỔNG HỢP TÌNH TRẠNG CUỐI NĂM HỌC')}
+        <div class="form-grid-2" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>Ngày tổng hợp</label>
+            <input type="date" class="form-control" value="${esc(m8.date)}" onchange="getRoomData().m08.date=this.value; saveState();" />
+          </div>
+          <div class="form-group">
+            <label>Người lập</label>
+            <input class="form-control" value="${esc(m8.creator)}" onchange="getRoomData().m08.creator=this.value; saveState();" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">STT</th>
+                <th>Chỉ tiêu</th>
+                <th style="width:140px;">Đầu năm</th>
+                <th style="width:140px;">Cuối năm</th>
+                <th>Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${m8.rows.map((r, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td><strong>${esc(r.label)}</strong></td>
+                  <td><input type="text" value="${esc(r.startVal)}" onchange="getRoomData().m08.rows[${idx}].startVal=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(r.endVal)}" onchange="getRoomData().m08.rows[${idx}].endVal=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(r.note)}" onchange="getRoomData().m08.rows[${idx}].note=this.value; saveState();" /></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="form-grid-2" style="margin-top:12px;">
+          <div class="form-group">
+            <label>Đánh giá tình trạng, khó khăn và nguyên nhân:</label>
+            <textarea class="form-control" rows="3" onchange="getRoomData().m08.evaluation=this.value; saveState();">${esc(m8.evaluation)}</textarea>
+          </div>
+          <div class="form-group">
+            <label>Đề xuất sửa chữa, thay thế, nâng cấp năm học tiếp theo:</label>
+            <textarea class="form-control" rows="3" onchange="getRoomData().m08.proposal=this.value; saveState();">${esc(m8.proposal)}</textarea>
+          </div>
+        </div>
+        ${printSignHTML('Người phụ trách phòng máy', 'Đại diện Ban giám hiệu')}
+      </div>
+    </div>
+  `;
+}
+
+function autoAggregateM08() {
+  const rd = getRoomData();
+  const devs = rd.m01 || [];
+  const total = devs.length;
+  const good = devs.filter(d => d.status === 'Tốt').length;
+  const err = devs.filter(d => d.status === 'Hỏng' || d.status === 'Lỗi').length;
+  const backup = devs.filter(d => d.status === 'Dự phòng').length;
+  const incs = rd.m05 || [];
+  const incTotal = incs.length;
+  const incFixed = incs.filter(x => x.status === 'Đã khắc phục').length;
+  const incOpen = incTotal - incFixed;
+  const maintCount = Object.values(rd.m04||{}).filter(r=>r.rows?.some(x=>x.status)).length + Object.values(rd.m03||{}).filter(r=>r.rows?.some(x=>Object.values(x.days||{}).some(Boolean))).length;
+
+  const vals = [total, good, err, backup, 0, incTotal, incFixed, incOpen, maintCount];
+  rd.m08.rows.forEach((r, i) => {
+    r.endVal = String(vals[i]);
+    // Giữ nguyên số liệu đầu năm do người dùng nhập.
+  });
+  saveState('Đã tự động tổng hợp số liệu từ Mẫu 01, 03, 04, 05!');
+  renderApp();
+}
+
+/* =========================================================
+   RENDER: TÀI KHOẢN GIÁO VIÊN (ADMIN)
+   ========================================================= */
+function renderUsers() {
+  return `
+    <div class="form-grid-2">
+      <div class="card">
+        <div class="card-header"><h2>+ Tạo tài khoản giáo viên mới</h2></div>
+        <div class="card-body">
+          <form onsubmit="createTeacherAccount(event)">
+            <div class="form-group">
+              <label>Họ và tên giáo viên *</label>
+              <input id="uFullName" class="form-control" placeholder="VD: Lê Minh Cường" required />
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Tên đăng nhập *</label>
+                <input id="uUsername" class="form-control" placeholder="VD: gv.cuong" required />
+              </div>
+              <div class="form-group">
+                <label>Mật khẩu khởi tạo</label>
+                <input id="uPassword" class="form-control" placeholder="Tối thiểu 8 ký tự" minlength="8" maxlength="128" type="password" required />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Vai trò</label>
+                <select id="uRole" class="form-control">
+                  <option value="teacher">Giáo viên dạy phòng máy</option>
+                  <option value="admin">Quản trị viên</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Phân công phòng máy</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;">
+                  ${ROOMS.map(r => `
+                    <label style="display:inline-flex;align-items:center;gap:4px;font-weight:500;cursor:pointer;">
+                      <input type="checkbox" class="uRoomChk" value="${r.id}" checked /> ${r.id}
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Tạo tài khoản</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header light"><h2>⚡ Tạo nhanh nhiều tài khoản giáo viên</h2></div>
+        <div class="card-body">
+          <p style="font-size:12.5px;color:#475569;margin-top:0;">Dán danh sách mỗi dòng theo cú pháp: <code>Họ tên | tên_đăng_nhập | PM1,PM2</code> (mỗi tài khoản được cấp mật khẩu ngẫu nhiên, hiển thị một lần).</p>
+          <textarea id="bulkUsersInput" class="form-control" rows="5" placeholder="Phạm Thị Dung | gv.dung | PM1,PM2&#10;Hoàng Văn Em | gv.em | PM3,PM4"></textarea>
+          <button class="btn btn-success" style="margin-top:10px;" onclick="bulkCreateTeachers()">+ Tạo hàng loạt</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Danh sách tài khoản (${appState.users.length})</h2></div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Họ và tên</th>
+                <th>Tên đăng nhập</th>
+                <th>Vai trò</th>
+                <th>Phòng phân công</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${appState.users.map((u, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td><strong>${esc(u.fullName)}</strong></td>
+                  <td><code>${esc(u.username)}</code></td>
+                  <td><span class="badge ${u.role==='admin'?'badge-info':'badge-ok'}">${u.role==='admin'?'Quản trị viên':'Giáo viên'}</span></td>
+                  <td>${(u.rooms || []).map(r => `<span class="badge badge-info" style="margin-right:3px;">${r}</span>`).join('')}</td>
+                  <td><span class="badge ${u.active?'badge-ok':'badge-err'}">${u.active?'Đang hoạt động':'Đã khóa'}</span></td>
+                  <td style="white-space:nowrap;">
+                    ${u.username!=='admin'&&u.username!==currentUser.username? `<button class="btn btn-sm" onclick="resetUserPwd(${jsArg(u.username)})">🔑 Reset MK</button>`: ''}
+                    ${u.username !== 'admin' && u.username !== currentUser.username ? `
+                      ${u.role==='teacher'? `<button class="btn btn-sm" onclick="editRooms(${jsArg(u.username)})">Phòng</button>`: ''}
+                      <button class="btn btn-sm" onclick="toggleUserActive(${jsArg(u.username)})">${u.active ? '🔒 Khóa' : '🔓 Mở'}</button>
+                      <button class="btn btn-sm" onclick="deleteUser(${jsArg(u.username)})">🗑️</button>
+                    ` : ''}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function refreshUsers(){appState.users=(await api('users')).users;}
+async function userAction(action,data){try{await api(action,data);await refreshUsers();renderApp();showToast('Đã cập nhật tài khoản.');return true;}catch(e){showToast(e.message);return false;}}
+async function createTeacherAccount(e){
+ e.preventDefault();const fullName=document.getElementById('uFullName').value.trim(),username=document.getElementById('uUsername').value.trim().toLowerCase(),password=document.getElementById('uPassword').value,role=document.getElementById('uRole').value,rooms=Array.from(document.querySelectorAll('.uRoomChk:checked')).map(c=>c.value);
+ await userAction('createUser',{fullName,username,password,role,rooms});
+}
+function randomPassword(){return 'HTB!'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');}
+async function bulkCreateTeachers(){
+ const raw=document.getElementById('bulkUsersInput').value.trim();if(!raw)return;
+ const results=[];const lines=raw.split(/\r?\n/).filter(Boolean);
+ if(lines.length>50)return showToast('Tối đa 50 tài khoản mỗi lượt.');
+ for(const line of lines){const [fullName,usernameRaw,roomsRaw]=line.split('|').map(s=>s.trim());const username=(usernameRaw||'').toLowerCase(),rooms=roomsRaw?roomsRaw.toUpperCase().split(',').map(x=>x.trim()):[];const password=randomPassword();
+ try{await api('createUser',{fullName,username,password,role:'teacher',rooms});results.push(username+' : '+password);}catch(e){results.push(username+' : LỖI - '+e.message);}
+ }
+ await refreshUsers();renderApp();prompt('Sao chép thông tin cấp một lần và chuyển riêng cho từng giáo viên:',results.join('\n'));
+}
+async function resetUserPwd(username){const password=prompt('Nhập mật khẩu mới tối thiểu 8 ký tự hoặc dùng mật khẩu ngẫu nhiên:',randomPassword());if(password)await userAction('resetUser',{username,password});}
+async function toggleUserActive(username){const u=appState.users.find(x=>x.username===username);if(u&&confirm('Thay đổi trạng thái '+username+'?'))await userAction('toggleUser',{username,active:!u.active});}
+async function deleteUser(username){if(confirm('Xóa tài khoản '+username+'?'))await userAction('deleteUser',{username});}
+async function editRooms(username){const u=appState.users.find(x=>x.username===username);const v=prompt('Nhập các phòng, ví dụ PM1,PM2',u.rooms.join(','));if(v)await userAction('editRooms',{username,rooms:v.split(',').map(x=>x.trim().toUpperCase())});}
+async function viewAudit(){try{const j=await api('audit');const txt=j.logs.map(x=>[x.created_at+' UTC',x.actor,x.action,x.target,x.revision??''].join(' | ')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='HTB_NhatKy_200_muc.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}catch(e){showToast(e.message);}}
+
+
+/* =========================================================
+   MAIN RENDERER
+   ========================================================= */
+function renderMainContent() {
+  switch (uiState.tab) {
+    case 'dashboard': return renderDashboard();
+    case 'faults': return renderFaults();
+    case 'm01': return renderM01();
+    case 'm02': return renderM02();
+    case 'm02a': return renderM02A();
+    case 'm03': return renderM03();
+    case 'm04': return renderM04();
+    case 'm05': return renderM05();
+    case 'm06': return renderM06();
+    case 'm07': return renderM07();
+    case 'm08': return renderM08();
+    case 'users': return isAdmin() ? renderUsers() : renderFaults();
+    default: return renderDashboard();
+  }
+}
+
+function renderApp() {
+  const root = document.getElementById('root');
+  if (!currentUser) {
+    root.innerHTML = renderLogin();
+    return;
+  }
+
+  if(!appState.activeYear){root.innerHTML='<div class="login-screen"><div class="login-card">Chưa có năm học. Liên hệ quản trị viên.<button class="btn" onclick="logout()">Đăng xuất</button></div></div>';return;}
+  const sections = getMenuSections();
+  const initials = currentUser.fullName.trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
+  const yearsList = Object.keys(appState.years);
+
+  root.innerHTML = `
+    <div class="app-shell">
+      <aside class="sidebar ${uiState.sidebarCollapsed ? 'collapsed' : ''} ${uiState.mobileMenuOpen ? 'mobile-open' : ''}">
+        <div class="sidebar-header">
+          <div class="school-crest">HTB</div>
+          <div class="sidebar-title">
+            <strong>Quản lý phòng máy</strong>
+            <span>THPT HỒ THỊ BI</span>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          ${sections.map(sec => `
+            <div class="nav-section-label">${esc(sec.label)}</div>
+            ${sec.items.map(it => `
+              <button class="nav-item ${uiState.tab === it.id ? 'active' : ''}" onclick="selectTab('${it.id}')" title="${esc(it.text)}">
+                <span class="nav-icon">${it.icon}</span>
+                <span class="nav-text">${esc(it.text)}</span>
+                ${it.badge ? `<span class="nav-badge">${it.badge}</span>` : ''}
+              </button>
+            `).join('')}
+          `).join('')}
+        </nav>
+        <div class="sidebar-footer">
+          <span class="sidebar-footer-text">HTB QLPM · 4 Phòng máy</span>
+          <button class="collapse-btn" onclick="toggleSidebarCollapse()" title="Thu gọn / Mở rộng menu">
+            ${uiState.sidebarCollapsed ? '»' : '«'}
+          </button>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" onclick="toggleMobileMenu(false)"></div>
+
+      <div class="main-wrap">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+            <div class="breadcrumb">
+              <span>Phòng tin học</span>
+              <span>›</span>
+              <strong>${esc(getTabTitle(uiState.tab))}</strong>
+              <span id="syncBadge" class="status-pill ${dirty||writing||blocked?'local':''}">
+                ${esc(syncText)}
+              </span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="user-chip">
+              <div class="user-avatar">${esc(initials)}</div>
+              <div class="user-meta">
+                <strong>${esc(currentUser.fullName)}</strong>
+                <span>${currentUser.role === 'admin' ? 'Quản trị viên' : 'Giáo viên'} · ${esc(currentUser.username)}</span>
+              </div>
+            </div>
+            <button class="btn btn-sm" onclick="openPwdModal()" title="Đổi mật khẩu">🔑</button>
+            <button class="btn btn-sm" onclick="logout()">Đăng xuất</button>
+          </div>
+        </header>
+
+        <main class="content-container">
+          <div class="filter-card">
+            <div class="filter-group">
+              <div class="filter-item">
+                <label>Năm học</label>
+                <select onchange="changeYear(this.value)">
+                  ${yearsList.map(y => `<option value="${esc(y)}" ${y===appState.activeYear?'selected':''}>${esc(y)}</option>`).join('')}
+                </select>
+                ${isAdmin() ? `<button class="btn btn-sm" onclick="openYearModal()" title="Thêm năm học mới">+</button>` : ''}
+              </div>
+              <div class="filter-item">
+                <label>Phòng máy</label>
+                <select onchange="changeRoom(this.value)">
+                  ${allowedRooms().map(r => `<option value="${r.id}" ${r.id===uiState.roomId?'selected':''}>${r.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="filter-group">
+              <button class="btn btn-sm" onclick="refreshData()">Làm mới</button>
+              ${isAdmin()?'<button class="btn btn-sm" onclick="retrySave()">Lưu lại</button><button class="btn btn-sm" onclick="viewAudit()">Nhật ký</button>':''}
+              <button class="btn btn-sm btn-danger" onclick="selectTab('faults')">+ Báo hỏng nhanh</button>
+              <button class="btn btn-sm btn-primary" onclick="window.print()">🖨️ In A4</button>
+              ${isAdmin() ? `
+                <button class="btn btn-sm" onclick="exportJSON()">⬇️ Xuất JSON / bản nháp</button>
+                <button class="btn btn-sm" onclick="triggerImportJSON()">⬆️ Nhập JSON năm hiện tại</button>
+              ` : ''}
+            </div>
+          </div>
+
+          ${renderMainContent()}
+        </main>
+      </div>
+    </div>
+  `;
+
+  mountCharts();
+}
+
+// Boot
+renderApp();
+boot();
+</script>
+</body>
+</html>
