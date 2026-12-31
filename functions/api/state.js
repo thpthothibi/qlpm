@@ -21,7 +21,12 @@ const nameOk=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9._-]{2,39}$/.test(s);
 const yearOk=s=>typeof s==='string'&&/^\d{4}\s*-\s*\d{4}$/.test(s)&&Number(s.slice(-4))===Number(s.slice(0,4))+1;
 const pwOk=s=>typeof s==='string'&&s.length>=8&&s.length<=128;
 const roomOk=a=>Array.isArray(a)&&a.length>0&&a.length<=4&&new Set(a).size===a.length&&a.every(r=>ROOMS.includes(r));
-const userView=u=>({username:u.username,fullName:u.full_name,role:u.role,rooms:JSON.parse(u.rooms),active:!!u.active});
+const careRooms=u=>JSON.parse(u.caretaker_rooms||'[]').filter(r=>JSON.parse(u.rooms).includes(r));
+const userView=u=>({username:u.username,fullName:u.full_name,role:u.role,rooms:JSON.parse(u.rooms),caretakerRooms:careRooms(u),active:!!u.active});
+const userCols="u.*, (SELECT json_group_array(c.room_id) FROM room_caretakers c WHERE c.username=u.username) AS caretaker_rooms";
+const canRoom=(u,r)=>ROOMS.includes(r)&&(u.role==='admin'||JSON.parse(u.rooms).includes(r));
+const canCare=(u,r)=>canRoom(u,r)&&(u.role==='admin'||careRooms(u).includes(r));
+
 const requireAdmin=u=>{if(u.role!=='admin')fail(403,'Chỉ quản trị viên được thực hiện.');};
 const cookie=(v,max)=>'htb_qlpm_v2='+v+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+max;
 const cookieToken=req=>(req.headers.get('Cookie')||'').match(/(?:^|;\s*)htb_qlpm_v2=([a-f0-9]{64})(?:;|$)/)?.[1];
@@ -30,7 +35,7 @@ const crossOrigin=(req,env)=>req.headers.get('Origin')===env.GITHUB_ORIGIN&&env.
 async function session(db,req,cross=false){
  const token=cross?bearerToken(req):cookieToken(req);
  if(!token)return null;
- return await first(db,'SELECT u.* FROM sessions s JOIN users u ON s.username=u.username WHERE s.token_hash=? AND s.expires>? AND u.active=1',await hash(token),now());
+ return await first(db,'SELECT '+userCols+' FROM sessions s JOIN users u ON s.username=u.username WHERE s.token_hash=? AND s.expires>? AND u.active=1',await hash(token),now());
 }
 async function rate(db,key,max){
  const bucket=Math.floor(now()/900);
@@ -63,14 +68,20 @@ function validateYear(y,label){
  }
  const ids=y.faultReports.map(f=>f?.id);
  if(ids.some(id=>typeof id!=='string'||!/^BH-[A-Za-z0-9-]{1,80}$/.test(id))||new Set(ids).size!==ids.length||y.faultReports.some(f=>!ROOMS.includes(f.roomId)))fail(400,'Phiếu báo hỏng không hợp lệ hoặc trùng mã.');
+ if(y.bookings!==undefined){
+  if(!Array.isArray(y.bookings))fail(400,'Lịch đăng ký không hợp lệ.');
+  const ids=new Set(),slots=new Set();
+  for(const x of y.bookings){if(!validBooking(x)||ids.has(x.id))fail(400,'Lịch đăng ký không hợp lệ hoặc trùng mã.');ids.add(x.id);if(!x.cancelled){const k=[x.roomId,x.week,x.day,x.period].join('|');if(slots.has(k))fail(409,'Trùng phòng/tiết.');slots.add(k);}}
+ }
  const s=JSON.stringify(y);if(bytes(s).length>MAX)fail(413,'Năm học vượt giới hạn 1,5 MB. Cần lưu trữ phân kỳ.');
  return s;
 }
+function validBooking(x){return x&&typeof x.id==='string'&&/^LH-[a-f0-9-]{36}$/.test(x.id)&&ROOMS.includes(x.roomId)&&Number.isInteger(x.week)&&x.week>=1&&x.week<=37&&Number.isInteger(x.day)&&x.day>=2&&x.day<=8&&Number.isInteger(x.period)&&x.period>=1&&x.period<=10&&typeof x.className==='string'&&x.className.trim().length>0&&x.className.length<=40&&typeof x.username==='string'&&typeof x.teacher==='string';}
 function viewYear(row,u){
- let data=JSON.parse(row.data);
+ let data=JSON.parse(row.data);data.bookings||=[];
  if(u.role!=='admin'){
   const rooms=JSON.parse(u.rooms);
-  data={label:data.label,rooms:Object.fromEntries(rooms.map(r=>[r,{m01:data.rooms[r].m01,m01Note:data.rooms[r].m01Note,m05:[],caretaker:data.rooms[r].caretaker}])),faultReports:data.faultReports.filter(f=>rooms.includes(f.roomId)&&f.reporterUser===u.username)};
+  data={label:data.label,rooms:Object.fromEntries(rooms.map(r=>[r,{m01:data.rooms[r].m01,m01Note:data.rooms[r].m01Note,m05:[],caretaker:data.rooms[r].caretaker,...(canCare(u,r)?{m03:data.rooms[r].m03,m04:data.rooms[r].m04}:{})}])),faultReports:data.faultReports.filter(f=>rooms.includes(f.roomId)&&f.reporterUser===u.username),bookings:data.bookings.filter(x=>rooms.includes(x.roomId))};
  }
  return {data,revision:row.revision,updatedAt:row.updated_at};
 }
@@ -92,7 +103,7 @@ async function route({request:req,env}){
   const u=await session(db,req,cross);if(!u)fail(401,'Vui lòng đăng nhập.');
   if(action==='years')return reply({ok:true,years:await all(db,'SELECT label,revision,updated_at FROM years ORDER BY label DESC')});
   if(action==='year'){const r=await first(db,'SELECT * FROM years WHERE label=?',url.searchParams.get('year'));if(!r)fail(404,'Không tìm thấy năm học.');return reply({ok:true,...viewYear(r,u)});}
-  if(action==='users'){requireAdmin(u);return reply({ok:true,users:(await all(db,'SELECT * FROM users ORDER BY username')).map(userView)});}
+  if(action==='users'){requireAdmin(u);return reply({ok:true,users:(await all(db,'SELECT '+userCols+' FROM users u ORDER BY username')).map(userView)});}
   if(action==='audit'){requireAdmin(u);return reply({ok:true,logs:await all(db,'SELECT * FROM audit_log ORDER BY id DESC LIMIT 200')});}
   fail(404,'API không tồn tại.');
  }
@@ -112,7 +123,7 @@ async function route({request:req,env}){
     SELECT 'admin','Quản trị viên Tin học','admin',?,?,? WHERE NOT EXISTS(SELECT 1 FROM users)`,JSON.stringify(ROOMS),salt,ph);
    if(!result.meta.changes)fail(409,'Hệ thống đã khởi tạo.');
   }
-  const u=await first(db,'SELECT * FROM users WHERE username=?',b.username);
+  const u=await first(db,'SELECT '+userCols+' FROM users u WHERE u.username=?',b.username);
   const ph=await passwordHash(b.password,u?.salt||'00000000000000000000000000000000');
   if(!u||!u.active||!eq(ph,u.password_hash))fail(401,'Sai thông tin đăng nhập hoặc tài khoản đã khóa.');
   return newSession(db,u,cross);
@@ -146,6 +157,45 @@ async function route({request:req,env}){
    if(r)return reply({ok:true,...viewYear(r,u)});
   }fail(409,'Đang có nhiều thay đổi. Gửi lại phiếu.');
  }
+ if(action==='saveCare'){
+  if(!canCare(u,b.roomId)||!yearOk(b.year))fail(403,'Không có quyền phụ trách phòng này.');
+  if(!Number.isInteger(b.revision)||!b.m03||!b.m04||typeof b.m03!=='object'||typeof b.m04!=='object'||Array.isArray(b.m03)||Array.isArray(b.m04))fail(400,'Thiếu dữ liệu kiểm tra.');
+  const row=await first(db,'SELECT * FROM years WHERE label=?',b.year);if(!row)fail(404,'Năm học không tồn tại.');if(row.revision!==b.revision)fail(409,'Dữ liệu đã thay đổi. Hãy làm mới.');
+  const y=JSON.parse(row.data);y.rooms[b.roomId].m03=b.m03;y.rooms[b.roomId].m04=b.m04;
+  const r=await first(db,'UPDATE years SET data=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP,actor=? WHERE label=? AND revision=? RETURNING revision',validateYear(y,b.year),u.username,b.year,b.revision);
+  if(!r)fail(409,'Dữ liệu đã thay đổi. Hãy làm mới.');return reply({ok:true,revision:r.revision});
+ }
+ if(['bookRoom','cancelBooking','logBooking'].includes(action)){
+  if(!yearOk(b.year))fail(400,'Năm học không hợp lệ.');
+  if(action==='bookRoom'&&!canRoom(u,b.roomId))fail(403,'Không có quyền đăng ký phòng này.');
+  let bookUser=u;
+  if(action==='bookRoom'&&u.role==='admin'&&b.teacherUser&&b.teacherUser!==u.username){
+   bookUser=await first(db,'SELECT * FROM users WHERE username=?',b.teacherUser);
+   if(!bookUser||!bookUser.active||!canRoom(bookUser,b.roomId))fail(400,'Giáo viên không được phân công phòng này hoặc đã khóa.');
+  }
+  for(let i=0;i<5;i++){
+   const row=await first(db,'SELECT * FROM years WHERE label=?',b.year);if(!row)fail(404,'Năm học không tồn tại.');
+   const y=JSON.parse(row.data);y.bookings||=[];
+   if(action==='bookRoom'){
+    const x={id:b.id,roomId:b.roomId,week:b.week,day:b.day,period:b.period,className:b.className,username:bookUser.username,teacher:bookUser.full_name,cancelled:false,before:'',after:'',note:'',createdAt:new Date().toISOString()};
+    if(!validBooking(x))fail(400,'Thông tin đăng ký không hợp lệ.');
+    const old=y.bookings.find(q=>q.id===x.id);if(old){if(old.username!==bookUser.username)fail(409,'Trùng mã lịch.');return reply({ok:true,...viewYear(row,u)});}
+    if(y.bookings.some(q=>!q.cancelled&&q.roomId===x.roomId&&q.week===x.week&&q.day===x.day&&q.period===x.period))fail(409,'Phòng đã có lịch tại tuần, thứ và tiết này.');
+    y.bookings.push(x);
+   }else{
+    const x=y.bookings.find(q=>q.id===b.id);if(!x||!canRoom(u,x.roomId)||(u.role!=='admin'&&x.username!==u.username))fail(403,'Không có quyền sửa lịch này.');
+    if(x.cancelled)fail(409,'Lịch đã hủy.');
+    if(action==='cancelBooking'){if(x.before||x.after)fail(409,'Không hủy lịch đã ghi nhận bàn giao.');x.cancelled=true;}
+    else{
+     if(!['before','after'].includes(b.phase)||!['Bình thường','Có phát sinh'].includes(b.status)||typeof b.note!=='string'||b.note.length>1000)fail(400,'Thông tin nhận/trả phòng không hợp lệ.');
+     if(b.phase==='after'&&!x.before)fail(409,'Ghi nhận nhận phòng trước.');
+     x[b.phase]=b.status;x[b.phase+'At']=new Date().toISOString();x[b.phase+'Note']=b.note;
+    }
+   }
+   const r=await first(db,'UPDATE years SET data=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP,actor=? WHERE label=? AND revision=? RETURNING *',validateYear(y,b.year),u.username,b.year,row.revision);
+   if(r)return reply({ok:true,...viewYear(r,u)});
+  }fail(409,'Có nhiều thay đổi đồng thời, vui lòng thử lại.');
+ }
  requireAdmin(u);
  if(action==='createYear'){
   const data=validateYear(b.data,b.year);
@@ -153,7 +203,8 @@ async function route({request:req,env}){
   if(!r.meta.changes)fail(409,'Năm học đã tồn tại.');
   return reply({ok:true,revision:1});
  }
- if(action==='saveYear'){
+ if(action==='saveYear'||action==='restoreYear'){
+  if(action==='restoreYear'&&b.confirmation!==b.year)fail(400,'Cần xác nhận đúng năm học.');
   if(!Number.isInteger(b.revision)||b.revision<1)fail(400,'Thiếu phiên bản dữ liệu.');
   const data=validateYear(b.data,b.year);
   const r=await first(db,'UPDATE years SET data=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP,actor=? WHERE label=? AND revision=? RETURNING revision',data,u.username,b.year,b.revision);
@@ -166,15 +217,22 @@ async function route({request:req,env}){
   const r=await run(db,'INSERT OR IGNORE INTO users(username,full_name,role,rooms,salt,password_hash) VALUES(?,?,?,?,?,?)',b.username,b.fullName.trim(),b.role,JSON.stringify(b.role==='admin'?ROOMS:b.rooms),salt,ph);
   if(!r.meta.changes)fail(409,'Tên đăng nhập đã tồn tại.');await run(db,'INSERT INTO audit_log(actor,action,target) VALUES(?,?,?)',u.username,'createUser',b.username);return reply({ok:true});
  }
+ if(action==='editCaretakers'){
+  if(!nameOk(b.username)||!Array.isArray(b.rooms)||b.rooms.length>4||new Set(b.rooms).size!==b.rooms.length)fail(400,'Phân công không hợp lệ.');
+  const target=await first(db,'SELECT * FROM users WHERE username=?',b.username);
+  if(!target||target.role!=='teacher'||!b.rooms.every(r=>JSON.parse(target.rooms).includes(r)))fail(400,'Chỉ phân công phụ trách trong các phòng đã được cấp quyền.');
+  await db.batch([db.prepare('DELETE FROM room_caretakers WHERE username=?').bind(b.username),...b.rooms.map(r=>db.prepare('INSERT INTO room_caretakers(username,room_id) VALUES(?,?)').bind(b.username,r)),db.prepare('DELETE FROM sessions WHERE username=?').bind(b.username),db.prepare('INSERT INTO audit_log(actor,action,target) VALUES(?,?,?)').bind(u.username,action,b.username)]);
+  return reply({ok:true});
+ }
  if(['resetUser','toggleUser','deleteUser','editRooms'].includes(action)){
   if(!nameOk(b.username)||b.username==='admin'||b.username===u.username)fail(403,'Không được thay đổi tài khoản này.');
-  const target=await first(db,'SELECT * FROM users WHERE username=?',b.username);if(!target)fail(404,'Không tìm thấy tài khoản.');
+  const target=await first(db,'SELECT '+userCols+' FROM users u WHERE u.username=?',b.username);if(!target)fail(404,'Không tìm thấy tài khoản.');
   let stmt;
   if(action==='resetUser'){if(!pwOk(b.password))fail(400,'Mật khẩu tối thiểu 8 ký tự.');const salt=random(16);stmt=db.prepare('UPDATE users SET salt=?,password_hash=? WHERE username=?').bind(salt,await passwordHash(b.password,salt),b.username);}
   if(action==='toggleUser')stmt=db.prepare('UPDATE users SET active=? WHERE username=?').bind(b.active===true?1:0,b.username);
   if(action==='deleteUser')stmt=db.prepare('DELETE FROM users WHERE username=?').bind(b.username);
   if(action==='editRooms'){if(target.role!=='teacher'||!roomOk(b.rooms))fail(400,'Phòng phân công không hợp lệ.');stmt=db.prepare('UPDATE users SET rooms=? WHERE username=?').bind(JSON.stringify(b.rooms),b.username);}
-  await db.batch([db.prepare('DELETE FROM sessions WHERE username=?').bind(b.username),stmt,db.prepare('INSERT INTO audit_log(actor,action,target) VALUES(?,?,?)').bind(u.username,action,b.username)]);
+  await db.batch([db.prepare('DELETE FROM sessions WHERE username=?').bind(b.username),stmt,...(action==='editRooms'?[db.prepare('DELETE FROM room_caretakers WHERE username=? AND room_id NOT IN (SELECT value FROM json_each(?))').bind(b.username,JSON.stringify(b.rooms))]:[]),db.prepare('INSERT INTO audit_log(actor,action,target) VALUES(?,?,?)').bind(u.username,action,b.username)]);
   return reply({ok:true});
  }
  fail(404,'API không tồn tại.');

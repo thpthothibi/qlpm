@@ -1,5 +1,5 @@
 
-> htb-qlpm-v2@2.0.2 test
+> htb-qlpm-v2@2.1.0 test
 > node tests/test.mjs
 
-PASS: 61 kiểm tra API/render; SQLite giả lập D1, không phải Cloudflare thật.
+PASS: 90 kiểm tra API/render; SQLite giả lập D1, không phải Cloudflare thật.

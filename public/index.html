@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTB QLPM V2.0.2 Professional · Sổ Quản Lý Phòng Tin Học</title>
+  <title>HTB QLPM V2.1.0 Professional · Sổ Quản Lý Phòng Tin Học</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
@@ -854,7 +854,7 @@ function createEmptyYear(yearLabel) {
   return {
     label: yearLabel,
     rooms,
-    faultReports: []
+    faultReports: [], bookings: []
   };
 }
 
@@ -881,6 +881,8 @@ let uiState = {
 let chartInstances = {};
 let saveTimer=null, revision=0, dirty=false, writing=null, blocked=false, needsSetup=false, loading=false, faultRequestId=null;
 let syncText='Chưa kết nối';
+function canCare(rid=uiState.roomId){return isAdmin()||!!currentUser?.caretakerRooms?.includes(rid);}
+let dirtyCareRoom=null;
 function allowedRooms(){return isAdmin()?ROOMS:ROOMS.filter(r=>currentUser?.rooms.includes(r.id));}
 const API_BASE = ''; // same-origin Cloudflare version
 let apiToken = null; // GitHub session stays only in memory, not persistent storage
@@ -899,11 +901,11 @@ async function flush(){
  if(writing){await writing;if(dirty&&!blocked)return flush();return !dirty;}
  if(!dirty)return true;
  if(blocked)return false;
- if(!isAdmin())return false;
- const label=appState.activeYear, snapshot=JSON.parse(JSON.stringify(getYearData()));
+ if(!isAdmin()&&!dirtyCareRoom)return false;
+ const label=appState.activeYear, snapshot=JSON.parse(JSON.stringify(getYearData())), careRoom=dirtyCareRoom;
  dirty=false;setSync('Đang lưu D1…');
  writing=(async()=>{
-  try{const j=await api('saveYear',{year:label,revision,data:snapshot});revision=j.revision;setSync(dirty?'Còn thay đổi chưa lưu':'Đã lưu D1 · v'+revision);}
+  try{const j=isAdmin()?await api('saveYear',{year:label,revision,data:snapshot}):await api('saveCare',{year:label,revision,roomId:careRoom,m03:snapshot.rooms[careRoom].m03,m04:snapshot.rooms[careRoom].m04});revision=j.revision;if(!dirty)dirtyCareRoom=null;setSync(dirty?'Còn thay đổi chưa lưu':'Đã lưu D1 · v'+revision);}
   catch(e){dirty=true;blocked=e.status===409;setSync(blocked?'Xung đột – tải bản nháp trước khi làm mới':'Chưa lưu: '+e.message);showToast(e.message);}
  })();
  await writing;writing=null;
@@ -911,7 +913,7 @@ async function flush(){
  return false;
 }
 function saveState(msg){
- if(!isAdmin())return showToast('Không có quyền sửa biểu mẫu.');
+ if(!isAdmin()){if(!canCare()||!['m03','m04'].includes(uiState.tab))return showToast('Không có quyền sửa biểu mẫu.');dirtyCareRoom=uiState.roomId;}
  dirty=true;setSync(blocked?'Xung đột – tải bản nháp trước khi làm mới':'Có thay đổi chưa lưu');
  clearTimeout(saveTimer);if(!blocked)saveTimer=setTimeout(flush,350);
 }
@@ -920,7 +922,7 @@ window.addEventListener('beforeunload',e=>{if(dirty||writing){e.preventDefault()
 async function loadYear(label){
  const root=document.getElementById('root');if(root)root.inert=true;
  let j;try{j=await api('year',undefined,{year:label});}finally{if(root)root.inert=false;}
- appState.years[label]=j.data;appState.activeYear=label;revision=j.revision;dirty=false;blocked=false;faultRequestId=null;setSync('Đã tải D1 · v'+revision);
+ appState.years[label]=j.data;appState.activeYear=label;revision=j.revision;dirty=false;dirtyCareRoom=null;blocked=false;faultRequestId=null;setSync('Đã tải D1 · v'+revision);
 }
 async function reloadYears(){
  const j=await api('years');appState.years=Object.fromEntries(j.years.map(y=>[y.label,null]));
@@ -1085,9 +1087,10 @@ async function changeYear(val){
  if(loading)return;if(!await flush()){renderApp();return showToast('Hãy xử lý dữ liệu chưa lưu trước khi đổi năm.');}
  loading=true;try{await loadYear(val);renderApp();}catch(e){showToast(e.message);}finally{loading=false;}
 }
-function changeRoom(rid){if(!allowedRooms().some(r=>r.id===rid))return;uiState.roomId=rid;renderApp();}
+async function changeRoom(rid){if(!allowedRooms().some(r=>r.id===rid)||loading)return false;if(!isAdmin()&&(dirty||writing)&&!await flush()){showToast('Cần lưu dữ liệu phòng hiện tại.');renderApp();return false;}uiState.roomId=rid;if(['m03','m04'].includes(uiState.tab)&&!canCare(rid))uiState.tab='m01';renderApp();return true;}
+async function openRoom(rid){if(await changeRoom(rid))selectTab('m01');}
 function exportJSON(){
- if(!isAdmin())return;
+ if(!isAdmin()&&!dirtyCareRoom&&!canCare())return;
  const blob=new Blob([JSON.stringify({version:4,year:appState.activeYear,data:getYearData(),revision},null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HTB_QLPM_'+appState.activeYear.replace(/\s+/g,'')+(dirty?'_BAN_NHAP':'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -1099,8 +1102,9 @@ async function handleImportJSON(e){
   const p=JSON.parse(await file.text()),year=appState.activeYear;
   const data=p.data||p.years?.[year];
   if(!data||data.label!==year)throw new Error('Chọn đúng năm học trước khi nhập.');
-  if(!confirm('Thay thế hồ sơ năm '+year+'? Hãy xuất JSON hiện tại trước khi tiếp tục.'))return;
-  await api('saveYear',{year,revision,data});await loadYear(year);renderApp();showToast('Đã phục hồi hồ sơ năm học.');
+  if(prompt('Cảnh báo: toàn bộ hồ sơ năm '+year+' sẽ được thay thế. Gõ chính xác năm học để xác nhận:')!==year)return;
+  exportJSON();
+  await api('restoreYear',{year,revision,data,confirmation:year});await loadYear(year);renderApp();showToast('Đã phục hồi hồ sơ năm học.');
  }catch(e){showToast(e.message);}
 }
 
@@ -1117,7 +1121,9 @@ function getMenuSections() {
         items: [
           { id: 'faults', icon: '🛠️', text: 'GV Báo hỏng thiết bị', badge: pending },
           { id: 'm01', icon: '🖥️', text: 'Xem danh mục máy (Mẫu 01)' },
-          { id: 'dashboard', icon: '📊', text: 'Tổng quan phòng được phân công' }
+          { id: 'dashboard', icon: '📊', text: 'Tổng quan phòng được phân công' },
+          {id:'bookings',icon:'📅',text:'Lịch đăng ký phòng máy'},
+          ...(canCare()?[{id:'m03',icon:'📋',text:'Mẫu 03 · Kiểm tra tuần'},{id:'m04',icon:'🔧',text:'Mẫu 04 · Bảo trì tháng'}]:[])
         ]
       }
     ];
@@ -1127,7 +1133,8 @@ function getMenuSections() {
       label: 'KHÔNG GIAN LÀM VIỆC',
       items: [
         { id: 'dashboard', icon: '📊', text: 'Tổng quan & Thống kê' },
-        { id: 'faults', icon: '🛠️', text: 'GV Báo hỏng thiết bị', badge: pending }
+        { id: 'faults', icon: '🛠️', text: 'GV Báo hỏng thiết bị', badge: pending },
+        {id:'bookings',icon:'📅',text:'Lịch đăng ký phòng máy'}
       ]
     },
     {
@@ -1152,7 +1159,8 @@ function getMenuSections() {
     {
       label: 'QUẢN TRỊ HỆ THỐNG',
       items: [
-        { id: 'users', icon: '👥', text: 'Tài khoản giáo viên' }
+        { id: 'users', icon: '👥', text: 'Tài khoản giáo viên' },
+        {id:'backup',icon:'💾',text:'Sao lưu & phục hồi'}
       ]
     }
   ];
@@ -1211,7 +1219,7 @@ function renderLogin() {
             ${needsSetup?'Khởi tạo quản trị viên':'Đăng nhập hệ thống'}
           </button>
         </form>
-        <p style="font-size:12px;color:#475569">HTB QLPM V2.0.2 · Dữ liệu lưu trên Cloudflare D1. Không có tài khoản mặc định. ${API_BASE?'Phiên GitHub kết thúc khi tải lại trang.':''}</p>
+        <p style="font-size:12px;color:#475569">HTB QLPM V2.1.0 · Dữ liệu lưu trên Cloudflare D1. Không có tài khoản mặc định. ${API_BASE?'Phiên GitHub kết thúc khi tải lại trang.':''}</p>
 
       </div>
     </div>
@@ -1223,7 +1231,7 @@ function renderLogin() {
    ========================================================= */
 function computeDashboardStats() {
   const yd = getYearData();
-  let total = 0, good = 0, err = 0, backup = 0;
+  let total = 0, good = 0, err = 0, backup = 0, unknown=0;
   let totalInc = 0, fixedInc = 0;
   const perRoom = allowedRooms().map(r => {
     const rd = yd.rooms[r.id] || createEmptyRoomData(r.id);
@@ -1232,17 +1240,18 @@ function computeDashboardStats() {
     const rGood = devices.filter(d => d.status === 'Tốt').length;
     const rErr = devices.filter(d => d.status === 'Hỏng' || d.status === 'Lỗi').length;
     const rBackup = devices.filter(d => d.status === 'Dự phòng').length;
+    const rUnknown=rTotal-rGood-rErr-rBackup;
     const incs = rd.m05 || [];
     const rInc = incs.length;
     const rFixed = incs.filter(x => x.status === 'Đã khắc phục').length;
     const rFaultPending = (yd.faultReports || []).filter(f => f.roomId === r.id && f.status !== 'Đã khắc phục').length;
-    total += rTotal; good += rGood; err += rErr; backup += rBackup;
+    total += rTotal; good += rGood; err += rErr; backup += rBackup; unknown+=rUnknown;
     totalInc += rInc; fixedInc += rFixed;
-    return { ...r, rTotal, rGood, rErr, rBackup, rInc, rFixed, rFaultPending };
+    return { ...r, rTotal, rGood, rErr, rBackup, rUnknown, rInc, rFixed, rFaultPending };
   });
   const pendingFaults = countPendingFaults();
   const readyPct = total ? Math.round(((good + backup) / total) * 100) : 0;
-  return { total, good, err, backup, totalInc, fixedInc, pendingFaults, readyPct, perRoom };
+  return { total, good, err, backup, unknown, totalInc, fixedInc, pendingFaults, readyPct, perRoom };
 }
 
 function renderDashboard() {
@@ -1250,9 +1259,9 @@ function renderDashboard() {
   return `
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Tổng số máy (4 phòng)</div>
+        <div class="kpi-label">Tổng số máy (${st.perRoom.length} phòng)</div>
         <div class="kpi-value">${st.total}</div>
-        <div class="kpi-sub">Năm học ${esc(appState.activeYear)}</div>
+        <div class="kpi-sub">Chưa cập nhật trạng thái: <b>${st.unknown}</b> máy · ${esc(appState.activeYear)}</div>
       </div>
       <div class="kpi-card green">
         <div class="kpi-label">Hoạt động tốt / Sẵn sàng</div>
@@ -1282,7 +1291,7 @@ function renderDashboard() {
       </div>
       <div class="card">
         <div class="card-header light"><h2>Tỷ lệ khắc phục sự cố</h2></div>
-        <div class="card-body"><div class="chart-box"><canvas id="chartFixRate"></canvas></div></div>
+        <div class="card-body"><div class="chart-box">${st.totalInc+(getYearData().faultReports||[]).filter(f=>!f.syncedM05).length===0?'<div style="height:100%;display:grid;place-items:center;text-align:center;color:#64748b">Chưa phát sinh sự cố trong năm học</div>':'<canvas id="chartFixRate"></canvas>'}</div></div>
       </div>
     </div>
 
@@ -1299,7 +1308,7 @@ function renderDashboard() {
                 <th>Tổng máy</th>
                 <th>Hoạt động tốt</th>
                 <th>Đang lỗi/hỏng</th>
-                <th>Dự phòng</th>
+                <th>Dự phòng</th><th>Chưa cập nhật</th>
                 <th>Báo hỏng GV chờ</th>
                 <th>Sự cố Mẫu 05 (Đã xử lý/Tổng)</th>
                 <th>Thao tác</th>
@@ -1312,11 +1321,11 @@ function renderDashboard() {
                   <td>${r.rTotal}</td>
                   <td><span class="badge badge-ok">${r.rGood}</span></td>
                   <td><span class="badge ${r.rErr > 0 ? 'badge-err' : 'badge-info'}">${r.rErr}</span></td>
-                  <td>${r.rBackup}</td>
+                  <td>${r.rBackup}</td><td><span class="badge badge-info">${r.rUnknown}</span></td>
                   <td><span class="badge ${r.rFaultPending > 0 ? 'badge-warn' : 'badge-ok'}">${r.rFaultPending}</span></td>
                   <td>${r.rFixed} / ${r.rInc}</td>
                   <td>
-                    <button class="btn btn-sm" onclick="changeRoom('${r.id}'); selectTab('m01');">Mở sổ</button>
+                    <button class="btn btn-sm" onclick="openRoom('${r.id}');">Mở sổ</button>
                   </td>
                 </tr>
               `).join('')}
@@ -1344,7 +1353,7 @@ function mountCharts() {
         datasets: [
           { label: 'Tốt', data: st.perRoom.map(r => r.rGood), backgroundColor: '#16a34a' },
           { label: 'Lỗi/Hỏng', data: st.perRoom.map(r => r.rErr), backgroundColor: '#dc2626' },
-          { label: 'Dự phòng', data: st.perRoom.map(r => r.rBackup), backgroundColor: '#2563eb' }
+          { label: 'Dự phòng', data: st.perRoom.map(r => r.rBackup), backgroundColor: '#2563eb' }, {label:'Chưa cập nhật',data:st.perRoom.map(r=>r.rUnknown),backgroundColor:'#94a3b8'}
         ]
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
@@ -1378,14 +1387,15 @@ function mountCharts() {
           tension: 0.3
         }]
       },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      options: { responsive: true, maintainAspectRatio: false, scales:{y:{min:0,suggestedMax:1,ticks:{stepSize:1,precision:0}}}, plugins: { legend: { position: 'bottom' } } }
     });
   }
 
   const ctx3 = document.getElementById('chartFixRate');
   if (ctx3) {
-    const done = st.fixedInc + (yd.faultReports || []).filter(f => f.status === 'Đã khắc phục').length;
-    const open = (st.totalInc - st.fixedInc) + st.pendingFaults;
+    const pending=(yd.faultReports||[]).filter(f=>!f.syncedM05);
+    const done=st.fixedInc+pending.filter(f=>f.status==='Đã khắc phục').length;
+    const open=st.totalInc-st.fixedInc+pending.filter(f=>f.status!=='Đã khắc phục').length;
     chartInstances.fix = new Chart(ctx3, {
       type: 'doughnut',
       data: {
@@ -1539,7 +1549,7 @@ function updateFaultStatus(id, status) {
   if (f) {
     f.status = status;
     const linked=getRoomData(f.roomId).m05.find(x=>x.code==='SC-'+f.id);
-    if(linked){linked.status=status==='Đã khắc phục'?'Đã khắc phục':'Đang xử lý';if(status==='Đã khắc phục'&&!linked.doneDate)linked.doneDate=todayISO();}
+    if(linked){if(status==='Đã khắc phục')linked.status='Đã khắc phục';else if(!['Đề xuất thay thế / Thanh lý','Chuyển cấp'].includes(linked.status))linked.status='Đang xử lý';if(status==='Đã khắc phục'&&!linked.doneDate)linked.doneDate=todayISO();}
     saveState(`Đã cập nhật trạng thái: ${status}`);
     renderApp();
   }
@@ -2029,13 +2039,15 @@ function markM04AllPass() {
 /* =========================================================
    RENDER: MẪU 05 - NHẬT KÝ SỰ CỐ & SỬA CHỮA
    ========================================================= */
+let proposalOnly=false;
 function renderM05() {
   const rd = getRoomData();
+  const visible=(rd.m05||[]).map((row,idx)=>({row,idx})).filter(x=>!proposalOnly||x.row.status==='Đề xuất thay thế / Thanh lý'||(x.row.parts||'').trim());
   return `
     <div class="card">
       <div class="card-header">
         <h2>MẪU 05 · NHẬT KÝ SỰ CỐ VÀ SỬA CHỮA (${getRoomName(uiState.roomId)})</h2>
-        <button class="btn btn-sm btn-success no-print" onclick="addM05Row()">+ Ghi nhận sự cố</button>
+        <div class="no-print"><button class="btn btn-sm" onclick="proposalOnly=!proposalOnly; renderApp()">${proposalOnly?'Hiện tất cả':'Chỉ đề xuất vật tư / thanh lý'}</button> <button class="btn btn-sm btn-success" onclick="addM05Row()">+ Ghi nhận sự cố</button></div>
       </div>
       <div class="card-body">
         ${printHeaderHTML('MẪU 05', 'NHẬT KÝ SỰ CỐ VÀ SỬA CHỮA')}
@@ -2050,12 +2062,12 @@ function renderM05() {
                 <th>Biện pháp / người xử lý</th>
                 <th style="width:125px;">Ngày hoàn tất</th>
                 <th style="width:130px;">Kết quả</th>
-                <th style="width:110px;">Xác nhận</th>
+                <th style="min-width:160px;">Linh kiện dự kiến</th><th style="min-width:135px;">Trạng thái duyệt BGH</th><th style="width:110px;">Xác nhận</th>
                 <th class="no-print" style="width:55px;">Xóa</th>
               </tr>
             </thead>
             <tbody>
-              ${(rd.m05 || []).length === 0 ? `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:18px;">Chưa có sự cố nào được ghi nhận ở phòng này.</td></tr>` : rd.m05.map((row, idx) => `
+              ${visible.length === 0 ? `<tr><td colspan="11" style="text-align:center;color:#64748b;padding:18px;">Chưa có sự cố nào được ghi nhận ở phòng này.</td></tr>` : visible.map(({row,idx}) => `
                 <tr>
                   <td><input type="text" value="${esc(row.code)}" onchange="getRoomData().m05[${idx}].code=this.value; saveState();" /></td>
                   <td><input type="date" value="${esc(row.date)}" onchange="getRoomData().m05[${idx}].date=this.value; saveState();" /></td>
@@ -2067,9 +2079,11 @@ function renderM05() {
                     <select onchange="getRoomData().m05[${idx}].status=this.value; saveState();">
                       <option value="Đang xử lý" ${row.status==='Đang xử lý'?'selected':''}>Đang xử lý</option>
                       <option value="Đã khắc phục" ${row.status==='Đã khắc phục'?'selected':''}>Đã khắc phục</option>
-                      <option value="Chuyển cấp" ${row.status==='Chuyển cấp'?'selected':''}>Chuyển cấp</option>
+                      <option value="Chuyển cấp" ${row.status==='Chuyển cấp'?'selected':''}>Chuyển cấp</option><option value="Đề xuất thay thế / Thanh lý" ${row.status==='Đề xuất thay thế / Thanh lý'?'selected':''}>Đề xuất thay thế / Thanh lý</option>
                     </select>
                   </td>
+                  <td><input type="text" value="${esc(row.parts||'')}" onchange="getRoomData().m05[${idx}].parts=this.value; saveState();" /></td>
+                  <td><select onchange="getRoomData().m05[${idx}].approval=this.value; saveState();">${['Chưa đề xuất','Chờ duyệt','Đã duyệt','Không duyệt'].map(v=>`<option ${(row.approval||'Chưa đề xuất')===v?'selected':''}>${v}</option>`).join('')}</select></td>
                   <td><input type="text" value="${esc(row.confirm)}" onchange="getRoomData().m05[${idx}].confirm=this.value; saveState();" /></td>
                   <td class="no-print"><button class="btn btn-sm" onclick="getRoomData().m05.splice(${idx},1); saveState(); renderApp();">🗑️</button></td>
                 </tr>
@@ -2084,7 +2098,7 @@ function renderM05() {
 }
 function addM05Row() {
   const rd = getRoomData();
-  const n = (rd.m05 || []).length + 1;
+  let n=1;while(rd.m05.some(x=>x.code===`SC-${uiState.roomId}-${String(n).padStart(3,'0')}`))n++;
   rd.m05.unshift({
     code: `SC-${uiState.roomId}-${String(n).padStart(3,'0')}`,
     date: todayISO(),
@@ -2397,7 +2411,7 @@ function renderUsers() {
                 <th>Họ và tên</th>
                 <th>Tên đăng nhập</th>
                 <th>Vai trò</th>
-                <th>Phòng phân công</th>
+                <th>Phòng phân công</th><th>Phòng phụ trách M03/04</th>
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
               </tr>
@@ -2410,11 +2424,11 @@ function renderUsers() {
                   <td><code>${esc(u.username)}</code></td>
                   <td><span class="badge ${u.role==='admin'?'badge-info':'badge-ok'}">${u.role==='admin'?'Quản trị viên':'Giáo viên'}</span></td>
                   <td>${(u.rooms || []).map(r => `<span class="badge badge-info" style="margin-right:3px;">${r}</span>`).join('')}</td>
-                  <td><span class="badge ${u.active?'badge-ok':'badge-err'}">${u.active?'Đang hoạt động':'Đã khóa'}</span></td>
+                  <td>${esc((u.caretakerRooms||[]).join(', ')||'—')}</td><td><span class="badge ${u.active?'badge-ok':'badge-err'}">${u.active?'Đang hoạt động':'Đã khóa'}</span></td>
                   <td style="white-space:nowrap;">
                     ${u.username!=='admin'&&u.username!==currentUser.username? `<button class="btn btn-sm" onclick="resetUserPwd(${jsArg(u.username)})">🔑 Reset MK</button>`: ''}
                     ${u.username !== 'admin' && u.username !== currentUser.username ? `
-                      ${u.role==='teacher'? `<button class="btn btn-sm" onclick="editRooms(${jsArg(u.username)})">Phòng</button>`: ''}
+                      ${u.role==='teacher'? `<button class="btn btn-sm" onclick="editRooms(${jsArg(u.username)})">Phòng</button> <button class="btn btn-sm" onclick="editCaretakers(${jsArg(u.username)})">Phụ trách</button>`: ''}
                       <button class="btn btn-sm" onclick="toggleUserActive(${jsArg(u.username)})">${u.active ? '🔒 Khóa' : '🔓 Mở'}</button>
                       <button class="btn btn-sm" onclick="deleteUser(${jsArg(u.username)})">🗑️</button>
                     ` : ''}
@@ -2449,12 +2463,78 @@ async function resetUserPwd(username){const password=prompt('Nhập mật khẩu
 async function toggleUserActive(username){const u=appState.users.find(x=>x.username===username);if(u&&confirm('Thay đổi trạng thái '+username+'?'))await userAction('toggleUser',{username,active:!u.active});}
 async function deleteUser(username){if(confirm('Xóa tài khoản '+username+'?'))await userAction('deleteUser',{username});}
 async function editRooms(username){const u=appState.users.find(x=>x.username===username);const v=prompt('Nhập các phòng, ví dụ PM1,PM2',u.rooms.join(','));if(v)await userAction('editRooms',{username,rooms:v.split(',').map(x=>x.trim().toUpperCase())});}
+async function editCaretakers(username){const u=appState.users.find(x=>x.username===username);if(!u)return;const v=prompt('Phòng phụ trách kiểm tra Mẫu 03/04 (chỉ trong '+u.rooms.join(', ')+'). Bỏ trống để thu hồi.',(u.caretakerRooms||[]).join(','));if(v!==null)await userAction('editCaretakers',{username,rooms:v.trim()?v.split(',').map(x=>x.trim().toUpperCase()):[]});}
+function renderBackup(){return `<div class="card"><div class="card-header"><h2>Sao lưu và phục hồi · ${esc(appState.activeYear)}</h2></div><div class="card-body"><p>Nhập JSON sẽ thay thế toàn bộ hồ sơ năm học hiện tại. Hệ thống yêu cầu gõ đúng tên năm học và tự tải bản sao trước khi phục hồi.</p><button class="btn btn-primary" onclick="exportJSON()">⬇ Xuất JSON năm hiện tại</button> <button class="btn btn-danger" onclick="triggerImportJSON()">Nhập JSON (phục hồi)</button></div></div>`;}
 async function viewAudit(){try{const j=await api('audit');const txt=j.logs.map(x=>[x.created_at+' UTC',x.actor,x.action,x.target,x.revision??''].join(' | ')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='HTB_NhatKy_200_muc.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}catch(e){showToast(e.message);}}
 
 
 /* =========================================================
    MAIN RENDERER
    ========================================================= */
+let bookingWeek=1, bookingId=null;
+function renderBookings(){
+ const dayName=d=>d===8?'CN':'Thứ '+d;
+ const rows=(getYearData().bookings||[]).filter(x=>x.roomId===uiState.roomId&&x.week===bookingWeek).sort((a,b)=>a.day-b.day||a.period-b.period);
+ const options=(n,start)=>Array.from({length:n},(_,i)=>`<option value="${i+start}">${i+start}</option>`).join('');
+ return `<div class="card"><div class="card-header"><h2>Lịch đăng ký phòng máy · ${esc(getRoomName(uiState.roomId))}</h2></div><div class="card-body">
+ <form class="no-print" onsubmit="bookRoom(event)"><div class="form-grid-4">
+ <div class="form-group"><label>Tuần</label><select id="bookWeek" class="form-control" onchange="bookingWeek=Number(this.value);renderApp()">${Array.from({length:37},(_,i)=>`<option value="${i+1}" ${bookingWeek===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div>
+ <div class="form-group"><label>Thứ</label><select id="bookDay" class="form-control">${Array.from({length:7},(_,i)=>`<option value="${i+2}">${dayName(i+2)}</option>`).join('')}</select></div>
+ <div class="form-group"><label>Tiết (1–10)</label><select id="bookPeriod" class="form-control">${options(10,1)}</select></div>
+ <div class="form-group"><label>Lớp</label><input id="bookClass" class="form-control" placeholder="VD: 10A01" maxlength="40" required></div>
+ </div>${isAdmin()?`<div class="form-group"><label>Giáo viên sử dụng phòng</label><select id="bookTeacher" class="form-control"><option value="${esc(currentUser.username)}">${esc(currentUser.fullName)}</option>${appState.users.filter(u=>u.active&&u.username!==currentUser.username&&u.rooms.includes(uiState.roomId)).map(u=>`<option value="${esc(u.username)}">${esc(u.fullName)}</option>`).join('')}</select></div>`:`<p>Giáo viên đăng ký: <b>${esc(currentUser.fullName)}</b></p>`}<p>Chọn phòng bằng thanh lọc trên cùng.</p><button class="btn btn-primary" type="submit">Đăng ký lịch</button></form>
+ <div class="table-wrap" style="margin-top:16px"><table class="data-table"><thead><tr><th>Thứ</th><th>Tiết</th><th>Lớp</th><th>Giáo viên</th><th>Nhận phòng</th><th>Trả phòng</th><th>Thao tác</th></tr></thead><tbody>
+ ${rows.length?rows.map(x=>{const own=isAdmin()||x.username===currentUser.username;return `<tr><td>${dayName(x.day)}</td><td>${x.period}</td><td>${esc(x.className)}</td><td>${esc(x.teacher)}</td><td>${esc(x.before||'—')}<br><small>${esc(x.beforeNote||'')}</small></td><td>${esc(x.after||'—')}<br><small>${esc(x.afterNote||'')}</small></td><td>${x.cancelled?'Đã hủy':own?`<button class="btn btn-sm" onclick="logBooking(${jsArg(x.id)},'before')">Nhận</button> <button class="btn btn-sm" ${x.before?'':'disabled'} onclick="logBooking(${jsArg(x.id)},'after')">Trả</button> ${!x.before&&!x.after?`<button class="btn btn-sm" onclick="cancelBooking(${jsArg(x.id)})">Hủy</button>`:''} ${x.before==='Có phát sinh'||x.after==='Có phát sinh'?`<button class="btn btn-sm btn-danger" onclick="fromBookingFault(${jsArg(x.id)})">Báo hỏng</button>`:''}`:'Đã đăng ký'}</td></tr>`;}).join(''):'<tr><td colspan="7">Chưa có lịch đăng ký tuần này.</td></tr>'}
+ </tbody></table></div><p style="font-size:12px;color:#64748b">Nội dung giảng dạy và điểm danh thực hiện tại <a href="https://thpthothibi.github.io/sodaubai/" target="_blank" rel="noopener noreferrer">Sổ đầu bài điện tử</a>; không nhập lại tại đây.</p>
+ </div></div>`;
+}
+async function bookingAction(action,b){
+ if(loading)return false;loading=true;const root=document.getElementById('root');if(root)root.inert=true;
+ try{if(!await flush())throw new Error('Cần lưu các thay đổi trước khi tiếp tục.');
+ const label=appState.activeYear,j=await api(action,{year:label,...b});appState.years[label]=j.data;revision=j.revision;dirty=false;dirtyCareRoom=null;blocked=false;setSync('Đã lưu D1 · v'+revision);renderApp();return true;
+ }catch(e){showToast(e.message);return false;}finally{loading=false;if(root)root.inert=false;}
+}
+async function bookRoom(e){e.preventDefault();const b={id:bookingId||('LH-'+crypto.randomUUID()),roomId:uiState.roomId,week:bookingWeek,day:Number(document.getElementById('bookDay').value),period:Number(document.getElementById('bookPeriod').value),className:document.getElementById('bookClass').value.trim(),teacherUser:document.getElementById('bookTeacher')?.value};bookingId=b.id;
+ if(await bookingAction('bookRoom',b)){bookingId=null;showToast('Đã đăng ký lịch phòng máy.');}else bookingId=null;}
+async function cancelBooking(id){if(confirm('Hủy đăng ký phòng máy này?')&&await bookingAction('cancelBooking',{id}))showToast('Đã hủy lịch.');}
+async function logBooking(id,phase){const choice=prompt('Nhập 1: Bình thường; 2: Có phát sinh', '1');if(choice===null)return;if(!['1','2'].includes(choice))return showToast('Chọn 1 hoặc 2.');
+ const note=prompt('Ghi chú nhận / trả phòng (không bắt buộc):','');if(note===null)return;
+ if(await bookingAction('logBooking',{id,phase,status:choice==='1'?'Bình thường':'Có phát sinh',note})){if(choice==='2'&&confirm('Chuyển sang báo hỏng nhanh?'))fromBookingFault(id);else showToast('Đã ghi nhận.');}}
+function fromBookingFault(id){const x=(getYearData().bookings||[]).find(r=>r.id===id);if(!x)return;selectTab('faults');const period=document.getElementById('fPeriod');const desc=document.getElementById('fDesc');if(period)period.value='Tuần '+x.week+' · '+(x.day===8?'CN':'Thứ '+x.day)+' · Tiết '+x.period+' · '+x.className;if(desc)desc.value=[x.beforeNote,x.afterNote].filter(Boolean).join(' / ');}
+
+function excelRows(tab){
+ const rd=getRoomData(),title=['TRƯỜNG THPT HỒ THỊ BI',getRoomName(uiState.roomId),appState.activeYear];
+ if(tab==='m01')return [title,['MẪU 01 – DANH MỤC THIẾT BỊ'],['STT','Mã máy','Tên thiết bị','Cấu hình','Mã tài sản / serial','Tình trạng'],...(rd.m01||[]).map((x,i)=>[i+1,x.code,x.name,x.spec,x.serial,x.status||'Chưa kiểm tra'])];
+ if(tab==='m05')return [title,['MẪU 05 – NHẬT KÝ SỰ CỐ'],['Mã sự cố','Ngày','Mã máy','Mô tả','Biện pháp','Ngày hoàn tất','Kết quả','Linh kiện dự kiến','Trạng thái duyệt BGH','Xác nhận'],...(rd.m05||[]).filter(x=>!proposalOnly||x.status==='Đề xuất thay thế / Thanh lý'||(x.parts||'').trim()).map(x=>[x.code,x.date,x.device,x.desc,x.action,x.doneDate,x.status,x.parts||'',x.approval||'Chưa đề xuất',x.confirm])];
+ if(tab==='m08')return [title,['MẪU 08 – TỔNG HỢP CUỐI NĂM'],['Nội dung','Đầu năm','Cuối năm','Ghi chú'],...(rd.m08?.rows||[]).map(x=>[x.label,x.startVal,x.endVal,x.note]),['Đánh giá',rd.m08?.evaluation],['Đề xuất',rd.m08?.proposal]];
+ return [];
+}
+function makeXlsx(rows){
+ // Minimal valid OOXML package: uncompressed ZIP, inline strings; no formulas/external links.
+ const encoder=new TextEncoder();
+ const xml=v=>String(v??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const col=i=>{let r='';for(i++;i;i=Math.floor((i-1)/26))r=String.fromCharCode(65+(i-1)%26)+r;return r;};
+ const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="15" width="23" customWidth="1"/></cols><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>typeof v==='number'&&Number.isFinite(v)?`<c r="${col(j)}${i+1}"><v>${v}</v></c>`:`<c r="${col(j)}${i+1}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
+ const files={
+ '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+ '_rels/.rels':'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+ 'xl/workbook.xml':'<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="QLPM" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+ 'xl/worksheets/sheet1.xml':sheet};
+ const table=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+ const crc=b=>{let c=0xffffffff;for(const x of b)c=table[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0;};
+ const chunks=[],central=[];let off=0,csize=0;
+ const header=(n,signature)=>{const a=new Uint8Array(n),v=new DataView(a.buffer);v.setUint32(0,signature,true);return[a,v];};
+ for(const [name,value] of Object.entries(files)){
+  const n=encoder.encode(name),b=encoder.encode(value),c=crc(b);const [h,v]=header(30,0x04034b50);
+  v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,c,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);chunks.push(h,n,b);
+  const [ch,cv]=header(46,0x02014b50);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x800,true);cv.setUint32(16,c,true);cv.setUint32(20,b.length,true);cv.setUint32(24,b.length,true);cv.setUint16(28,n.length,true);cv.setUint32(42,off,true);central.push(ch,n);csize+=ch.length+n.length;off+=h.length+n.length+b.length;
+ }
+ const [end,ev]=header(22,0x06054b50);ev.setUint16(8,Object.keys(files).length,true);ev.setUint16(10,Object.keys(files).length,true);ev.setUint32(12,csize,true);ev.setUint32(16,off,true);
+ const out=new Uint8Array(off+csize+end.length);let p=0;for(const x of [...chunks,...central,end]){out.set(x,p);p+=x.length;}return out;
+}
+function exportXlsx(){const tab=uiState.tab;if(!['m01','m05','m08'].includes(tab))return;if(!isAdmin()&&tab!=='m01')return;const rows=excelRows(tab),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makeXlsx(rows)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='HTB_'+tab.toUpperCase()+'_'+uiState.roomId+'_'+appState.activeYear.replace(/\s+/g,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+
 function renderMainContent() {
   switch (uiState.tab) {
     case 'dashboard': return renderDashboard();
@@ -2462,12 +2542,14 @@ function renderMainContent() {
     case 'm01': return renderM01();
     case 'm02': return renderM02();
     case 'm02a': return renderM02A();
-    case 'm03': return renderM03();
-    case 'm04': return renderM04();
+    case 'm03': return canCare()?renderM03():renderM01();
+    case 'm04': return canCare()?renderM04():renderM01();
     case 'm05': return renderM05();
     case 'm06': return renderM06();
     case 'm07': return renderM07();
     case 'm08': return renderM08();
+    case 'bookings': return renderBookings();
+    case 'backup': return isAdmin()?renderBackup():renderFaults();
     case 'users': return isAdmin() ? renderUsers() : renderFaults();
     default: return renderDashboard();
   }
@@ -2506,6 +2588,7 @@ function renderApp() {
               </button>
             `).join('')}
           `).join('')}
+          <a class="nav-item" href="https://thpthothibi.github.io/sodaubai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><span class="nav-icon">📘</span><span class="nav-text">Sổ đầu bài điện tử</span></a>
         </nav>
         <div class="sidebar-footer">
           <span class="sidebar-footer-text">HTB QLPM · 4 Phòng máy</span>
@@ -2561,12 +2644,14 @@ function renderApp() {
             </div>
             <div class="filter-group">
               <button class="btn btn-sm" onclick="refreshData()">Làm mới</button>
-              ${isAdmin()?'<button class="btn btn-sm" onclick="retrySave()">Lưu lại</button><button class="btn btn-sm" onclick="viewAudit()">Nhật ký</button>':''}
+              ${canCare()?'<button class="btn btn-sm" onclick="retrySave()">Lưu lại</button>':''}${isAdmin()?'<button class="btn btn-sm" onclick="viewAudit()">Nhật ký</button>':''}
               <button class="btn btn-sm btn-danger" onclick="selectTab('faults')">+ Báo hỏng nhanh</button>
               <button class="btn btn-sm btn-primary" onclick="window.print()">🖨️ In A4</button>
+              ${['m01','m05','m08'].includes(uiState.tab)?'<button class="btn btn-sm btn-success" onclick="exportXlsx()">⬇ Xuất Excel</button>':''}
+              ${!isAdmin()&&dirtyCareRoom?'<button class="btn btn-sm" onclick="exportJSON()">Tải bản nháp</button>':''}
               ${isAdmin() ? `
                 <button class="btn btn-sm" onclick="exportJSON()">⬇️ Xuất JSON / bản nháp</button>
-                <button class="btn btn-sm" onclick="triggerImportJSON()">⬆️ Nhập JSON năm hiện tại</button>
+  
               ` : ''}
             </div>
           </div>
