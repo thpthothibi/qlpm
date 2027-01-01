@@ -1,1 +1,10 @@
-{"name":"htb-qlpm-v2","version":"2.1.0","private":true,"type":"module","scripts":{"test":"node tests/test.mjs"}}
+{
+  "name": "htb-qlpm-v2",
+  "version": "2.5.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/test.mjs && node tests/migration.mjs",
+    "sync": "node scripts/sync-docs.mjs"
+  }
+}

@@ -1,0 +1,33 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
+const sql=new DatabaseSync(':memory:');
+const legacy=read('schema_v24.sql'),migration=read('../migration_v2_5.sql'),verify=read('../d1/02_verify.sql').split('PRAGMA')[0];
+assert.equal(read('../schema.sql'),legacy+migration);
+sql.exec(legacy);
+const makeYear=label=>({label,rooms:Object.fromEntries([1,2,3,4].map(i=>['PM'+i,{m01:[{code:'PC-01',desc:'Điện tử'}]}])),
+ bookings:[1,2].map(i=>({id:'LH-'+crypto.randomUUID(),week:1,day:2,period:1,username:'teacher',teacher:'Nguyễn Văn A',className:'10A1',roomId:'PM1',before:'Bình thường',cancelled:i===2})),
+ faultReports:[{id:'BH-'+crypto.randomUUID(),roomId:'PM1',desc:'Mất tín hiệu',reporterUser:'teacher',status:'Mới'}]});
+const old=[makeYear('2025 - 2026'),makeYear('2026 - 2027')];
+const insert=sql.prepare("INSERT INTO years(label,data,revision,actor) VALUES(?,?,18,'admin')");
+for(const y of old)insert.run(y.label,JSON.stringify(y));
+sql.exec(read('../d1/01_preflight.sql'));
+const original=sql.prepare('SELECT * FROM years ORDER BY label').all();
+const bad=structuredClone(old[1]);bad.bookings[1].cancelled=false;
+sql.prepare('UPDATE years SET data=? WHERE label=?').run(JSON.stringify(bad),bad.label);
+assert.throws(()=>sql.exec(migration),/UNIQUE/);
+assert.equal(sql.prepare('SELECT count(*) n FROM snapshot_v24').get().n,0);
+assert.equal(sql.prepare('SELECT count(*) n FROM bookings').get().n,0);
+sql.prepare('UPDATE years SET data=? WHERE label=?').run(JSON.stringify(old[1]),bad.label);
+sql.exec(migration);sql.exec(migration);
+assert.deepEqual(sql.prepare(verify).all().map(x=>x.result),['OK','OK']);
+assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(),[]);
+assert.throws(()=>sql.prepare('UPDATE years SET data=?').run(JSON.stringify(old[0])),/Upgrade API/);
+sql.exec(read('../d1/03_rollback_before_writes.sql'));
+assert.deepEqual(sql.prepare('SELECT * FROM years ORDER BY label').all(),original);
+sql.exec(migration);
+sql.prepare('UPDATE years SET revision=revision+1 WHERE label=?').run(old[1].label);
+assert.throws(()=>sql.exec(read('../d1/03_rollback_before_writes.sql')),/rollback blocked/);
+assert.equal(sql.prepare('SELECT count(*) n FROM bookings').get().n,4);
+console.log('Migration: atomic failure, rerun, verify, rollback and post-write protection passed.');
