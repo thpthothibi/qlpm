@@ -278,6 +278,19 @@ const backupBig=await req('restoreYear',{year:largeYear,revision:1,confirmation:
 assert.equal(backupBig.revision,2);passes++;
 console.log('Large year:',big.bookings.length,'bookings,',Buffer.byteLength(JSON.stringify(big)),'bytes');
 
+const weekRead25=()=>req('year',undefined,care,200,'&year='+encodeURIComponent(year));
+const prior25=await weekRead25();
+const set25={year,revision:prior25.revision,manualWeek:20};
+await req('setWeek',set25,care,403);
+await req('setWeek',{...set25,manualWeek:38},admin,400);
+await req('setWeek',set25,admin);
+const got25=await weekRead25();
+assert.equal(got25.data.manualWeek,20);passes++;
+assert.deepEqual(got25.data.bookings,prior25.data.bookings);passes++;
+assert.equal((await req('currentWeek',undefined,care,200,'&year='+encodeURIComponent(year))).manualWeek,20);passes++;
+await req('setWeek',{...set25,manualWeek:22},admin,409);
+await req('setWeek',{...set25,manualWeek:0,revision:got25.revision},admin);
+assert.equal((await weekRead25()).data.manualWeek,0);passes++;
 await req('editRooms',{username:'gv.test',rooms:['PM2']},admin);
 await req('year',undefined,teacher,401,'&year='+encodeURIComponent(year));
 await req('toggleUser',{username:'gv.test',active:false},admin);

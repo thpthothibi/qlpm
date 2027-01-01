@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTB QLPM V2.5.1 Professional · Sổ Quản Lý Phòng Tin Học</title>
+  <title>HTB QLPM V2.5.2 Professional · Sổ Quản Lý Phòng Tin Học</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
@@ -636,6 +636,7 @@
   #scheduleDialog{border:0;border-radius:16px;width:min(94vw,630px);max-height:90dvh;padding:22px;color:#15365a;margin:auto;box-shadow:0 18px 60px #16365a33}#scheduleDialog::backdrop{background:#0a234b77}#scheduleDialog label{display:block;margin:10px 0}#scheduleDialog p{margin:12px 0}#scheduleDialog .form-control{width:100%;margin-top:5px}.schedBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}.schedWarning{color:#9a3412;white-space:pre-line;overflow-wrap:anywhere}.slotDetail{cursor:pointer;width:100%;padding:6px 2px;border:0;border-radius:6px;color:#233754;background:#e2e8f0;overflow-wrap:anywhere}.slotDetail small{display:block}.slotDetail.mine{background:#dbeafe;color:#174aa1}.slotDetail.using{background:#fef3c7;color:#854d0e}.slotDetail.done{background:#ccfbdf;color:#166534}.slotDetail.issue,.matrix-slot:disabled{background:#ffe4e6;color:#9f1239;cursor:pointer}.matrix-slot:disabled{cursor:not-allowed}.weekly-report-page td{white-space:normal;overflow-wrap:anywhere}
 .weekInfo{background:#e8f3ff;color:#104e84;border-left:4px solid #1973cc;padding:10px 14px;margin:12px 0;border-radius:6px}.taskGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:10px;margin:14px 0}.taskGrid button{font:inherit;border:1px solid #c8dcec;border-radius:10px;text-align:left;background:#f3f8fd;color:#164771;padding:12px;cursor:pointer}.taskGrid strong{display:block;font-size:23px}.taskGrid button[aria-pressed=true]{background:#125794;color:white}.taskGrid button:hover{border-color:#1262ac}#taskRows td{overflow-wrap:anywhere;white-space:normal}
 .batchGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.batchGrid label{margin:4px 0!important}#batchRows label{background:#f3f7fc;padding:9px;border-radius:6px;cursor:pointer;font-size:13px}#batchRows label:has(:checked){background:#d8ebff}#scheduleDialog [role=alert]{white-space:pre-line}
+.sharedWeek{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#eaf4ff;border:1px solid #bcdafb;border-radius:10px;padding:12px 16px;color:#103e78;margin-bottom:14px}.sharedWeek b{font-size:17px}.sharedWeek small{display:block;margin-top:3px}.weekChecks{display:grid;grid-template-columns:repeat(auto-fill,minmax(65px,1fr));gap:6px;margin:10px 0 16px}.weekChecks label{padding:10px;border:1px solid #c6d9ef;border-radius:7px;cursor:pointer}.weekChecks label:has(:checked){background:#dcedff;color:#124587;font-weight:bold}#fromBox[hidden],#toBox[hidden],#pickWeeks[hidden]{display:none!important}@media print{.sharedWeek{display:none!important}}
 </style>
 </head>
 <body>
@@ -941,7 +942,7 @@ window.addEventListener('beforeunload',e=>{if(dirty||writing){e.preventDefault()
 async function loadYear(label){
  const root=document.getElementById('root');if(root)root.inert=true;
  let j;try{j=await api('year',undefined,{year:label});}finally{if(root)root.inert=false;}
- matrixSelection.clear();reportData=null;appState.years[label]=j.data;trackYear(j);appState.activeYear=label;revision=j.revision;dirty=false;dirtyCareRoom=null;blocked=false;faultRequestId=null;setSync('Đã tải D1 · v'+revision);
+ matrixSelection.clear();reportData=null;appState.years[label]=j.data;trackYear(j);appState.activeYear=label;revision=j.revision;applyWeek();dirty=false;dirtyCareRoom=null;blocked=false;faultRequestId=null;setSync('Đã tải D1 · v'+revision);
 }
 async function reloadYears(){
  const j=await api('years');appState.years=Object.fromEntries(j.years.map(y=>[y.label,null]));
@@ -1202,7 +1203,7 @@ function selectTab(tabId) {
   if(!getMenuSections().some(s=>s.items.some(i=>i.id===tabId)))return;
   uiState.tab = tabId;
   if(tabId==='profile')loadProfile();
-  if(tabId==='reports')reportData=null;
+  if(['reports','bookings','m03'].includes(tabId)){applyWeek();checkCommonWeek(tabId);}
   uiState.mobileMenuOpen = false;
   renderApp();
 }
@@ -1246,7 +1247,7 @@ function renderLogin() {
             ${needsSetup?'Khởi tạo quản trị viên':'Đăng nhập hệ thống'}
           </button>
         </form>
-        <p style="font-size:12px;color:#475569">HTB QLPM V2.5.1 · Dữ liệu lưu trên Cloudflare D1. Không có tài khoản mặc định. </p>
+        <p style="font-size:12px;color:#475569">HTB QLPM V2.5.2 · Dữ liệu lưu trên Cloudflare D1. Không có tài khoản mặc định. </p>
 
       </div>
     </div>
@@ -2589,15 +2590,15 @@ let bookingWeek=1, matrixContext="", matrixSelection=new Map();
 const bookingSession=period=>period<=5?'Sáng':'Chiều';
 const bookingPeriod=period=>((period-1)%5)+1;
 function renderBookings(){
- const ctx=[currentUser.username,appState.activeYear,getYearData().weekStart,JSON.stringify(getYearData().breaks||[])].join('|');
- if(ctx!==calendarContext){calendarContext=ctx;bookingWeek=actualWeek(getYearData().weekStart);matrixContext='';showCancelled=false;}
+ const ctx=[currentUser.username,appState.activeYear,getYearData().weekStart,getYearData().manualWeek,JSON.stringify(getYearData().breaks||[])].join('|');
+ if(ctx!==calendarContext){calendarContext=ctx;bookingWeek=commonWeek();matrixContext='';showCancelled=false;}
 
  const dayName=d=>d===8?'CN':'Thứ '+d;
  const rows=(getYearData().bookings||[]).filter(x=>x.roomId===uiState.roomId&&x.week===bookingWeek&&(showCancelled||!x.cancelled)).sort((a,b)=>a.day-b.day||a.period-b.period);
  const context=[appState.activeYear,uiState.roomId,bookingWeek].join('|');if(context!==matrixContext){matrixSelection.clear();repeatIds.clear();matrixContext=context;}
  const occupied=new Map(rows.filter(x=>!x.cancelled).map(x=>[x.day+'|'+x.period,x]));
  return `<div class="card"><div class="card-header"><h2>Lịch đăng ký phòng máy · ${esc(getRoomName(uiState.roomId))}</h2></div><div class="card-body">
- ${scheduleTools()}${yearCapacity()}${calendarBanner()}<form class="no-print" onsubmit="bookRoom(event)"><div class="form-grid-4">
+ ${sharedBar()}${scheduleTools()}${yearCapacity()}${calendarBanner()}<form class="no-print" onsubmit="bookRoom(event)"><div class="form-grid-4">
  <div class="form-group"><label>Từ tuần</label><select id="bookWeek" class="form-control" onchange="bookingWeek=Number(this.value);matrixSelection.clear();renderApp()">${Array.from({length:37},(_,i)=>`<option value="${i+1}" ${bookingWeek===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div>
  <div class="form-group"><label>Lặp đến tuần</label><select class="form-control" id="repeatTo">${Array.from({length:38-bookingWeek},(_,i)=>'<option>'+(bookingWeek+i)+'</option>').join('')}</select></div>
  <div class="form-group"><label>Chu kỳ</label><select id="cadence" class="form-control"><option value="all">Mỗi tuần</option><option value="odd">Tuần lẻ</option><option value="even">Tuần chẵn</option></select></div>
@@ -2666,7 +2667,7 @@ function calendarBanner(){
  const y=getYearData();if(!y.weekStart)return '';
  const today=new Date(Date.now()+25200000).toISOString().slice(0,10);
  const dates=calendarDays(y.weekStart,y.breaks),w=actualWeek(y.weekStart);
- const pause=today>=y.weekStart&&today<dates[w][2];
+ const pause=!y.manualWeek&&today>=y.weekStart&&today<dates[w][2];
  return `<p class="weekInfo">Tuần ${bookingWeek} · ${schoolDate(bookingWeek,2)} – ${schoolDate(bookingWeek,8)} ${pause?' · Đang nghỉ, tuần tiếp theo là tuần '+w:''}${y.closedDates?.includes(today)?' · Hôm nay nghỉ học':''}</p>`;
 }
 function addPause(after=1,count=1){
@@ -2755,7 +2756,7 @@ function yearCapacity(){
 }
 function scheduleTools(){
  const start=getYearData().weekStart;
- return `<div class="schedBar no-print">${start?'<b>Tuần 1 từ '+schoolDate(1,2)+'</b><button class="btn" onclick="bookingWeek=actualWeek(getYearData().weekStart);renderApp()">Tuần hiện tại</button>':'Chưa đặt ngày bắt đầu tuần 1.'}${isAdmin()?'<button class="btn" onclick="editCalendar()">Tuần 1 và ngày nghỉ</button>':''}
+ return `<div class="schedBar no-print"><button class="btn" onclick="bookingWeek=commonWeek();renderApp()">Về tuần ${commonWeek()}</button>${start?'<b>Tuần 1 từ '+schoolDate(1,2)+'</b>':''}${isAdmin()?'<button class="btn" onclick="editCalendar()">Tuần 1 và ngày nghỉ</button>':''}
  <button class="btn btn-primary" onclick="batchSchedule()">Dời / hủy hàng loạt</button><button class="btn" onclick="roomOverview()">Tổng quan các phòng</button><button class="btn btn-success" onclick="exportXlsx()">Excel tuần ${bookingWeek}</button></div>`;
 }
 function roomOverview(){
@@ -2894,7 +2895,7 @@ async function openTask(week,room,id){
  loading=true;
  try{
   await loadYear(appState.activeYear);
-  uiState.roomId=room;uiState.tab='bookings';calendarContext=[currentUser.username,appState.activeYear,getYearData().weekStart,JSON.stringify(getYearData().breaks||[])].join('|');
+  uiState.roomId=room;uiState.tab='bookings';calendarContext=[currentUser.username,appState.activeYear,getYearData().weekStart,getYearData().manualWeek,JSON.stringify(getYearData().breaks||[])].join('|');
   bookingWeek=week;renderApp();
   if(getYearData().bookings.some(x=>x.id===id&&!x.cancelled&&x.week===week&&x.roomId===room))slotDetails(id);
   else showToast('Lịch đã thay đổi. Vui lòng lập lại báo cáo.');
@@ -2905,7 +2906,7 @@ function summaryBlock(data){
  const removed=data.result.filter(r=>!r.rows.length&&r.stale?.length).map(r=>'Tuần '+r.week+' · '+r.roomId).join(', ');
  const warning=removed?'<p class="no-print schedWarning">Chữ ký cũ không còn hiệu lực vì không còn tiết đăng ký · '+esc(removed)+'</p>':'';
  if(!rows.length)return warning+'<p class="no-print">Không có tiết đăng ký trong khoảng đã chọn.</p>';
- return warning+taskBlock(data)+`<details class="card no-print" open><summary style="padding:14px;cursor:pointer">Tổng hợp tuần ${data.from}–${data.to} · ${rows.length} tiết</summary><div class="table-wrap"><table class="data-table">${totals(rows).map((a,i)=>'<tr>'+a.map(v=>i?'<td>'+esc(String(v))+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')}</table></div></details>`;
+ return warning+taskBlock(data)+`<details class="card no-print" open><summary style="padding:14px;cursor:pointer">Tổng hợp tuần ${weekLabel(data)} · ${rows.length} tiết</summary><div class="table-wrap"><table class="data-table">${totals(rows).map((a,i)=>'<tr>'+a.map(v=>i?'<td>'+esc(String(v))+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')}</table></div></details>`;
 }
 function progress(r){
  const teachers=r.teachers.filter(t=>!isAdmin()||t.username!==currentUser.username);
@@ -2916,7 +2917,7 @@ function bookingExcel(tab){
  const rep=tab==='reports',data=rep?reportData:null;
  const rows=rep?data.result.flatMap(r=>r.rows):(getYearData().bookings||[]).filter(x=>x.week===bookingWeek&&x.roomId===uiState.roomId&&(showCancelled||!x.cancelled));
  rows.sort((a,b)=>a.week-b.week||a.roomId.localeCompare(b.roomId)||a.day-b.day||a.period-b.period);
- const out=[['THPT Hồ Thị Bi',appState.activeYear,rep?'Tuần '+data.from+'–'+data.to:'Tuần '+bookingWeek,'Giờ Việt Nam'],['Tuần','Ngày','Thứ','Buổi','Tiết','Phòng','Lớp','Giáo viên','Môn / Bài dạy','Nhận','Giờ nhận','Ghi chú nhận','Trả','Giờ trả','Ghi chú trả','Trạng thái','Người hủy','Giờ hủy']];
+ const out=[['THPT Hồ Thị Bi',appState.activeYear,rep?'Tuần '+weekLabel(data):'Tuần '+bookingWeek,'Giờ Việt Nam'],['Tuần','Ngày','Thứ','Buổi','Tiết','Phòng','Lớp','Giáo viên','Môn / Bài dạy','Nhận','Giờ nhận','Ghi chú nhận','Trả','Giờ trả','Ghi chú trả','Trạng thái','Người hủy','Giờ hủy']];
  for(const x of rows)out.push([x.week,schoolDate(x.week,x.day,data?.weekStart,data?.breaks),schoolDay(x.day),bookingSession(x.period),bookingPeriod(x.period),getRoomName(x.roomId),x.className,x.teacher,x.note,x.before,vnTime(x.beforeAt),x.beforeNote,x.after,vnTime(x.afterAt),x.afterNote,x.cancelled?'Đã hủy':'Đăng ký',x.cancelledBy,vnTime(x.cancelledAt)]);
  out.push([], ...totals(rows.filter(x=>!x.cancelled)));
  if(rep){
@@ -2960,12 +2961,95 @@ function makeXlsx(rows){
  const [end,ev]=header(22,0x06054b50);ev.setUint16(8,Object.keys(files).length,true);ev.setUint16(10,Object.keys(files).length,true);ev.setUint32(12,csize,true);ev.setUint32(16,off,true);
  const out=new Uint8Array(off+csize+end.length);let p=0;for(const x of [...chunks,...central,end]){out.set(x,p);p+=x.length;}return out;
 }
-function filtersChanged(){
- return +byEl('reportFrom').value!==reportFilter.from||+byEl('reportTo').value!==reportFilter.to||byEl('reportRoom').value!==reportFilter.room;
+function commonWeek(){
+ const y=getYearData();
+ return y.manualWeek||actualWeek(y.weekStart);
 }
+function applyWeek(){
+ const w=commonWeek();
+ bookingWeek=w;matrixContext='';matrixSelection.clear();
+ uiState.m03Week=WEEKS[w-1];
+ reportFilter={from:w,to:w,room:'ALL',mode:'single',weeks:[w]};
+ reportData=null;
+}
+function sharedBar(){
+ const y=getYearData(),w=commonWeek();
+ return `<div class="sharedWeek no-print"><div><b>Tuần hiện tại · ${w}</b><small>${y.manualWeek?'Quản trị đặt chung cho năm học '+esc(appState.activeYear):y.weekStart?'Tự động theo lịch năm học':'Chưa đặt tuần chung · Mặc định tuần 1'}</small></div>
+ ${isAdmin()?'<button type="button" class="btn btn-primary" onclick="manualSettings()">Đặt tuần toàn trường</button>':''}</div>`;
+}
+function manualSettings(){
+ if(!isAdmin())return;
+ const y=getYearData();
+ schedulePopup('Tuần hiện tại của toàn trường',`<p>Năm học ${esc(appState.activeYear)} · Áp dụng cho cả 4 phòng.</p>
+ <label>Chọn tuần<select name="week" class="form-control">${reportOptions(commonWeek())}${y.weekStart?'<option value="0">Tự động theo ngày bắt đầu tuần 1</option>':''}</select></label>
+ <p>Tuần đặt tay giữ nguyên đến lần quản trị cập nhật tiếp theo. Giáo viên vẫn được xem tuần khác. Lịch đã đặt, ngày tháng và chữ ký không thay đổi.</p>`,
+ async f=>{
+  if(!await bookingAction('setWeek',{manualWeek:+f.get('week'),revision:loadedRevision}))return false;
+  applyWeek();renderApp();showToast('Đã áp dụng tuần '+commonWeek()+' cho toàn trường.');return true;
+ },'Áp dụng toàn trường');
+}
+async function checkCommonWeek(tab){
+ const year=appState.activeYear,user=currentUser?.username,rev=revision;
+ if(!year||!user||loading||dirty||writing)return;
+ try{
+  const j=await api('currentWeek',undefined,{year});
+  if(currentUser?.username!==user||year!==appState.activeYear||tab!==uiState.tab||loading||dirty||writing||revision!==rev)return;
+  if((getYearData().manualWeek||0)===j.manualWeek)return;
+  if(byEl('scheduleDialog')||reportData||matrixSelection.size||byEl('bookClass')?.value||byEl('lesson')?.value){
+   showToast('Tuần chung đã đổi. Bấm Làm mới sau khi hoàn tất thao tác.');return;
+  }
+  await loadYear(year);if(tab!==uiState.tab)return;
+  applyWeek();renderApp();
+ }catch(e){showToast(e.message)}
+}
+function weekLabel(data){
+ if(data.selectedWeeks?.length)return data.selectedWeeks.join(', ');
+ return data.from===data.to?String(data.from):data.from+'–'+data.to;
+}
+function reportSelection(){
+ const mode=byEl('reportMode').value,room=byEl('reportRoom').value;
+ let from=+byEl('reportFrom').value,to=mode==='single'?from:+byEl('reportTo').value;
+ let weeks=[from];
+ if(mode==='custom'){
+  weeks=Array.from(document.querySelectorAll('#pickWeeks input:checked'),x=>+x.value);
+  if(!weeks.length)return null;
+  from=weeks[0];to=weeks.at(-1);
+ }
+ return from<=to?{from,to,room,mode,weeks}:null;
+}
+function reportModeChanged(){
+ const m=byEl('reportMode').value;
+ byEl('pickWeeks').hidden=m!=='custom';
+ byEl('fromBox').hidden=m==='custom';byEl('toBox').hidden=m!=='range';
+ byEl('weekCaption').textContent=m==='single'?'Tuần báo cáo':'Từ tuần';
+}
+function setReportCurrent(){
+ byEl('reportMode').value='single';
+ byEl('reportFrom').value=byEl('reportTo').value=commonWeek();
+ reportModeChanged();
+}
+function selectedReport(j,filter){
+ if(filter.mode!=='custom')return j;
+ return {...j,selectedWeeks:filter.weeks,result:j.result.filter(r=>filter.weeks.includes(r.week))};
+}
+function reportControls(){
+ const f=reportFilter,m=f.mode||'single';
+ return `<div class="form-grid-4"><div class="form-group"><label>Kiểu báo cáo</label>
+ <select id="reportMode" class="form-control" onchange="reportModeChanged()">
+ <option value="single" ${m==='single'?'selected':''}>Một tuần</option>
+ <option value="range" ${m==='range'?'selected':''}>Nhiều tuần liên tiếp</option>
+ <option value="custom" ${m==='custom'?'selected':''}>Chọn từng tuần</option></select></div>
+ <div id="fromBox" class="form-group" ${m==='custom'?'hidden':''}><label id="weekCaption">${m==='single'?'Tuần báo cáo':'Từ tuần'}</label><select id="reportFrom" class="form-control">${reportOptions(f.from)}</select></div>
+ <div id="toBox" class="form-group" ${m==='range'?'':'hidden'}><label>Đến tuần</label><select id="reportTo" class="form-control">${reportOptions(f.to)}</select></div>
+ <div class="form-group"><label>Phòng máy</label><select class="form-control" id="reportRoom"><option value="ALL">Tất cả phòng được phép</option>${allowedRooms().map(r=>`<option value="${esc(r.id)}" ${f.room===r.id?'selected':''}>${esc(getRoomName(r.id))}</option>`).join('')}</select></div></div>
+ <div id="pickWeeks" ${m==='custom'?'':'hidden'}><p>Đánh dấu các tuần cần tổng hợp</p><div class="weekChecks">${Array.from({length:37},(_,i)=>`<label><input type="checkbox" value="${i+1}" ${f.weeks?.includes(i+1)?'checked':''}> ${i+1}</label>`).join('')}</div></div>
+ <button class="btn" type="button" onclick="setReportCurrent()">Tuần hiện tại (${commonWeek()})</button>`;
+}
+
+function filtersChanged(){return JSON.stringify(reportSelection())!==JSON.stringify(reportFilter)}
 async function exportXlsx(){const tab=uiState.tab;
  if(tab==='reports'){if(reportLoading)return;await fetchReports({preventDefault(){}});if(!reportData||filtersChanged())return;}
- const schedule=['reports','bookings'].includes(tab);if(!schedule&&(!['m01','m05','m08'].includes(tab)||(!isAdmin()&&tab!=='m01')))return;if(tab==='reports'&&!reportData)return;const rows=schedule?bookingExcel(tab):excelRows(tab),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makeXlsx(rows)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='HTB_'+tab.toUpperCase()+'_'+(tab==='reports'?reportFilter.room+'_'+reportData.from+'-'+reportData.to:uiState.roomId+(tab==='bookings'?'_T'+bookingWeek:''))+'_'+appState.activeYear.replace(/\s+/g,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+ const schedule=['reports','bookings'].includes(tab);if(!schedule&&(!['m01','m05','m08'].includes(tab)||(!isAdmin()&&tab!=='m01')))return;if(tab==='reports'&&!reportData)return;const rows=schedule?bookingExcel(tab):excelRows(tab),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makeXlsx(rows)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='HTB_'+tab.toUpperCase()+'_'+(tab==='reports'?reportFilter.room+'_'+weekLabel(reportData).replaceAll(', ','_'):uiState.roomId+(tab==='bookings'?'_T'+bookingWeek:''))+'_'+appState.activeYear.replace(/\s+/g,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 
 let profileData=null, reportData=null, reportLoading=false, reportFilter={from:1,to:1,room:'ALL'};
 function safeSignature(s){return typeof s==='string'&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';}
@@ -2977,8 +3061,17 @@ async function readSignature(input){const file=input.files?.[0],owner=currentUse
  try{const img=new Image();img.src=await new Promise((resolve,reject)=>{const read=new FileReader();read.onload=()=>resolve(read.result);read.onerror=reject;read.readAsDataURL(file);});await img.decode();const ratio=Math.min(1,600/img.width,220/img.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*ratio));c.height=Math.max(1,Math.round(img.height*ratio));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);const image=c.toDataURL('image/jpeg',.88);if(!safeSignature(image)||image.length>270000)throw new Error('Ảnh chữ ký quá lớn.');if(currentUser?.username!==owner||uiState.tab!=='profile')return;profileData.signature=image;document.getElementById('signaturePreview').innerHTML=signaturePreview();}catch(e){showToast(e.message||'Không đọc được ảnh.');}finally{input.value='';}}
 async function savePersonalProfile(e){e.preventDefault();if(loading)return;loading=true;try{const consent=document.getElementById('profileConsent').checked;const j=await api('saveProfile',{phone:profileData.phone.trim(),signature:profileData.signature,consent});currentUser.phone=j.phone;currentUser.hasSignature=j.hasSignature;profileData.phone=j.phone;if(isAdmin())await refreshUsers();renderApp();showToast('Đã lưu hồ sơ.');}catch(e){showToast(e.message);}finally{loading=false;}}
 function reportOptions(value){return Array.from({length:37},(_,i)=>`<option value="${i+1}" ${value===i+1?'selected':''}>${i+1}</option>`).join('');}
-function renderReports(){const data=reportData?.year===appState.activeYear?reportData:null;return `<div class="card no-print"><div class="card-header"><h2>Báo cáo thống kê mượn phòng máy theo tuần</h2></div><div class="card-body"><form onsubmit="fetchReports(event)"><div class="form-grid-4"><div class="form-group"><label>Từ tuần</label><select class="form-control" id="reportFrom">${reportOptions(reportFilter.from)}</select></div><div class="form-group"><label>Đến tuần</label><select class="form-control" id="reportTo">${reportOptions(reportFilter.to)}</select></div><div class="form-group"><label>Phòng máy</label><select class="form-control" id="reportRoom"><option value="ALL" ${reportFilter.room==='ALL'?'selected':''}>Tất cả phòng được phép</option>${allowedRooms().map(r=>`<option value="${esc(r.id)}" ${reportFilter.room===r.id?'selected':''}>${esc(getRoomName(r.id))}</option>`).join('')}</select></div></div><button class="btn btn-primary" type="submit" ${reportLoading?'disabled':''}>${reportLoading?'Đang tải…':'Lập báo cáo'}</button> ${data?'<button type="button" class="btn btn-success" onclick="printWeeklyReports()">Xuất PDF nhiều tuần</button> <button class="btn" type="button" onclick="exportXlsx()">Xuất Excel</button>':''}</form><p style="font-size:12px;color:#64748b">${isAdmin()?'Báo cáo đầy đủ theo phòng; tự chèn chữ ký đã xác nhận của từng giáo viên và quản trị.':'Báo cáo các tiết của chính bạn. Xác nhận để chữ ký xuất hiện trên báo cáo toàn phòng của quản trị.'} Chọn khoảng tuần (1–37); mỗi tuần/phòng bắt đầu một trang mới khi in.</p></div></div>${data?'<p class="no-print"><label><input type="checkbox" '+(skipEmpty?'checked':'')+' onchange="skipEmpty=this.checked;renderApp()"> Bỏ qua tuần / phòng trống khi in</label></p>'+summaryBlock(data)+renderReportPages(data):''}`;}
-async function fetchReports(e){if(e){e.preventDefault();reportFilter={from:Number(document.getElementById('reportFrom').value),to:Number(document.getElementById('reportTo').value),room:document.getElementById('reportRoom').value};}if(reportFilter.from>reportFilter.to)return showToast('Tuần bắt đầu phải không lớn hơn tuần kết thúc.');if(reportLoading)return;reportLoading=true;const year=appState.activeYear,user=currentUser.username;reportData=null;renderApp();try{if(!await flush())throw new Error('Cần lưu dữ liệu trước.');const j=await api('weeklyReport',undefined,{year,...reportFilter});if(currentUser?.username===user&&appState.activeYear===year)reportData=j;}catch(e){showToast(e.message);}finally{reportLoading=false;if(uiState.tab==='reports')renderApp();}}
+function renderReports(){const data=reportData?.year===appState.activeYear?reportData:null;return `${sharedBar()}<div class="card no-print"><div class="card-header"><h2>Báo cáo thống kê mượn phòng máy theo tuần</h2></div><div class="card-body"><form onsubmit="fetchReports(event)">${reportControls()} <button class="btn btn-primary" type="submit" ${reportLoading?'disabled':''}>${reportLoading?'Đang tải…':'Lập báo cáo'}</button> ${data?'<button type="button" class="btn btn-success" onclick="printWeeklyReports()">Xuất PDF nhiều tuần</button> <button class="btn" type="button" onclick="exportXlsx()">Xuất Excel</button>':''}</form><p style="font-size:12px;color:#64748b">${isAdmin()?'Báo cáo đầy đủ theo phòng; tự chèn chữ ký đã xác nhận của từng giáo viên và quản trị.':'Báo cáo các tiết của chính bạn. Xác nhận để chữ ký xuất hiện trên báo cáo toàn phòng của quản trị.'} Chọn khoảng tuần (1–37); mỗi tuần/phòng bắt đầu một trang mới khi in.</p></div></div>${data?'<p class="no-print"><label><input type="checkbox" '+(skipEmpty?'checked':'')+' onchange="skipEmpty=this.checked;renderApp()"> Bỏ qua tuần / phòng trống khi in</label></p>'+summaryBlock(data)+renderReportPages(data):''}`;}
+async function fetchReports(e){
+ if(e)e.preventDefault();
+ if(reportLoading)return;
+ if(e){
+  const selection=reportSelection();
+  if(!selection){reportData=null;showToast('Hãy chọn ít nhất một tuần hoặc kiểm tra thứ tự tuần.');return}
+  reportFilter=selection;
+ }
+ const filter=reportFilter;
+ reportLoading=true;const year=appState.activeYear,user=currentUser.username;reportData=null;renderApp();try{if(!await flush())throw new Error('Cần lưu dữ liệu trước.');const j=await api('weeklyReport',undefined,{year,from:filter.from,to:filter.to,room:filter.room});if(currentUser?.username===user&&appState.activeYear===year&&filter===reportFilter)reportData=selectedReport(j,filter);}catch(e){showToast(e.message);}finally{reportLoading=false;if(uiState.tab==='reports')renderApp();}}
 function renderReportPages(data){return data.result.map((r,i)=>{if(skipEmpty&&!r.rows.length)return "";const rows=r.rows,received=rows.filter(x=>x.before).length,returned=rows.filter(x=>x.after).length,ownSign=r.signatures.some(x=>x.username===currentUser.username&&x.role===currentUser.role);const signBox=(name,sign,fullName="")=>`<div><b>${esc(name)}</b><div class="signature-slot">${sign&&safeSignature(data.assets[sign.asset])?`<img class="signature-image" src="${esc(data.assets[sign.asset])}" alt="Chữ ký đã xác nhận">`:'<small>Chưa xác nhận</small>'}</div>${(sign?.fullName||fullName)?`<strong class="signature-full-name">${esc(sign?.fullName||fullName)}</strong>`:''}${sign?`<br><small>${vnTime(sign.signedAt)} (UTC+7)</small>`:''}</div>`;
  return `<section class="weekly-report-page" id="report-${r.week}-${r.roomId}"><div style="text-align:center;font-weight:700">TRƯỜNG THPT HỒ THỊ BI</div><h2>BÁO CÁO SỬ DỤNG PHÒNG MÁY – TUẦN ${r.week}</h2><p style="text-align:center">Năm học ${esc(data.year)} · ${esc(getRoomName(r.roomId))}${isAdmin()?'':' · Báo cáo cá nhân'}</p><p><b>${progress(r)}</b></p>${r.stale?.length?'<p class="schedWarning">Dữ liệu đã thay đổi sau khi ký. Cần xác nhận lại · '+r.stale.map(t=>esc(t.fullName)).join(', ')+'</p>':''}<p><b>Đăng ký:</b> ${rows.length} tiết (sáng: ${rows.filter(x=>x.period<=5).length}, chiều: ${rows.filter(x=>x.period>5).length}) · <b>Đã nhận:</b> ${received} · <b>Đã trả:</b> ${returned} · <b>Chưa nhận:</b> ${rows.length-received}</p><div class="table-wrap"><table class="data-table"><thead><tr><th style="width:9%">Thứ</th><th style="width:9%">Buổi</th><th style="width:7%">Tiết</th><th style="width:12%">Lớp</th><th style="width:22%">Giáo viên</th><th>Nhận phòng</th><th>Trả phòng</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${schoolDay(x.day)}<br>${schoolDate(x.week,x.day,data.weekStart,data.breaks)}</td><td>${bookingSession(x.period)}</td><td>${bookingPeriod(x.period)}</td><td>${esc(x.className)}<br><small>${esc(x.note||"")}</small></td><td>${esc(x.teacher)}</td><td>${esc(x.before||'—')}<br><small>${vnTime(x.beforeAt)}<br>${esc(x.beforeNote||'')}</small></td><td>${esc(x.after||'—')}<br><small>${vnTime(x.afterAt)}<br>${esc(x.afterNote||'')}</small></td></tr>`).join(''):'<tr><td colspan="7">Không có tiết đăng ký.</td></tr>'}</tbody></table></div><div class="weekly-signatures">${r.teachers.filter(t=>!isAdmin()||t.username!==currentUser.username).map(t=>signBox('GIÁO VIÊN BỘ MÔN',r.signatures.find(x=>x.username===t.username&&x.role==='teacher'),t.fullName)).join('')}${isAdmin()?(r.signatures.filter(x=>x.role==='admin').length?r.signatures.filter(x=>x.role==='admin').map(x=>signBox('QUẢN TRỊ PHÒNG MÁY',x)).join(''):signBox('QUẢN TRỊ PHÒNG MÁY',null,currentUser.fullName)):''}</div><div class="no-print" style="margin-top:10px">${rows.length?`<button class="btn btn-primary btn-sm" onclick="signReport(${i},false)">${ownSign?'Xác nhận lại chữ ký':'Xác nhận và chèn chữ ký'}</button> ${ownSign?`<button class="btn btn-sm" onclick="signReport(${i},true)">Thu hồi chữ ký</button>`:''}`:''}</div></section>`;}).join('');}
 async function signReport(i,revoke){const r=reportData?.result[i];if(!r||reportLoading||loading)return;if(!confirm(revoke?'Thu hồi xác nhận báo cáo này?':'Tôi đã kiểm tra nội dung và đồng ý chèn chữ ký của chính mình cho tuần '+r.week+' / '+r.roomId+'?'))return;loading=true;try{await api(revoke?'revokeWeek':'signWeek',{year:reportData.year,week:r.week,roomId:r.roomId,recordDigest:r.recordDigest,confirm:true});await fetchReports();showToast(revoke?'Đã thu hồi xác nhận.':'Đã xác nhận báo cáo.');}catch(e){showToast(e.message);}finally{loading=false;}}

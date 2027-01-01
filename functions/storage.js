@@ -55,7 +55,7 @@ export async function persist(db,row,y,actor,action){
  const rev=(row?.revision||0)+1;
  const batch=[],add=(q,...args)=>batch.push(stmt(db,q,...args));
  const forms=Object.keys(rooms).filter(k=>json(rooms[k])!==json(prev.rooms[k]));
- const calendar=['setCalendar','createYear','restoreYear'].includes(action);
+ const calendar=['setWeek','setCalendar','createYear','restoreYear'].includes(action);
  const diff=changes(prev.bookings,bookings),hasBookings=!!(diff.remove.length||diff.put.length);
  const hasFaults=json(prev.faultReports)!==json(faultReports);
  if(row){

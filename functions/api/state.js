@@ -119,6 +119,7 @@ function cleanTree(x,depth=0){
 function validateYear(y,label){
  if(!yearOk(label)||!y||y.label!==label||!y.rooms||!Array.isArray(y.faultReports)||Object.keys(y.rooms).sort().join(',')!==ROOMS.join(','))fail(400,'Cấu trúc năm học không hợp lệ.');
  cleanTree(y);
+ if(y.manualWeek!==undefined&&(!Number.isInteger(y.manualWeek)||y.manualWeek<0||y.manualWeek>37))fail(400,'Tuần chung không hợp lệ.');
  if(y.weekStart!==undefined&&!monday(y.weekStart,y.label))fail(400,'Ngày đầu tuần 1 không hợp lệ.');
  for(const r of ROOMS){
   const d=y.rooms[r];if(!d||!['m01','m02','m05'].every(k=>Array.isArray(d[k]))||!['m02aRows','m03','m04','m06','m07','m08'].every(k=>d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))||!['m06','m07','m08'].every(k=>Array.isArray(d[k].rows)))fail(400,'Thiếu cấu trúc biểu mẫu '+r);
@@ -142,7 +143,7 @@ function viewYear(row,u){
  let data=JSON.parse(row.data);data.bookings||=[];
  if(u.role!=='admin'){
   const rooms=JSON.parse(u.rooms);
-  data={label:data.label,weekStart:data.weekStart,breaks:data.breaks,closedDates:data.closedDates,closures:data.closures,rooms:Object.fromEntries(rooms.map(r=>[r,{m01:data.rooms[r].m01,m01Note:data.rooms[r].m01Note,m05:[],caretaker:data.rooms[r].caretaker,...(canCare(u,r)?{m03:data.rooms[r].m03,m04:data.rooms[r].m04}:{})}])),faultReports:data.faultReports.filter(f=>rooms.includes(f.roomId)&&f.reporterUser===u.username),bookings:data.bookings.filter(x=>rooms.includes(x.roomId))};
+  data={label:data.label,weekStart:data.weekStart,breaks:data.breaks,closedDates:data.closedDates,closures:data.closures,manualWeek:data.manualWeek,rooms:Object.fromEntries(rooms.map(r=>[r,{m01:data.rooms[r].m01,m01Note:data.rooms[r].m01Note,m05:[],caretaker:data.rooms[r].caretaker,...(canCare(u,r)?{m03:data.rooms[r].m03,m04:data.rooms[r].m04}:{})}])),faultReports:data.faultReports.filter(f=>rooms.includes(f.roomId)&&f.reporterUser===u.username),bookings:data.bookings.filter(x=>rooms.includes(x.roomId))};
  }
  return {data,revision:row.revision,updatedAt:row.updated_at};
 }
@@ -165,6 +166,11 @@ async function route({request:req,env}){
   if(action==='profile'){const p=await first(db,'SELECT phone,signature FROM user_profiles WHERE username=?',u.username);return reply({ok:true,phone:p?.phone||'',signature:p?.signature||''});}
   if(action==='weeklyReport')return reply({ok:true,...await reportData(db,u,url.searchParams.get('year'),Number(url.searchParams.get('from')),Number(url.searchParams.get('to')),url.searchParams.get('room'))});
   if(action==='years')return reply({ok:true,years:await all(db,'SELECT label,revision,updated_at FROM years ORDER BY label DESC')});
+  if(action==='currentWeek'){
+   const r=await first(db,"SELECT coalesce(json_extract(data,'$.manualWeek'),0) AS manualWeek FROM years WHERE label=?",url.searchParams.get('year'));
+   if(!r)fail(404,'Năm học không tồn tại.');
+   return reply({ok:true,manualWeek:r.manualWeek});
+  }
   if(action==='year'){const r=await readYear(db,url.searchParams.get('year'));if(!r)fail(404,'Không tìm thấy năm học.');return reply({ok:true,...viewYear(r,u)});}
   if(action==='users'){requireAdmin(u);return reply({ok:true,users:(await all(db,'SELECT '+userCols+' FROM users u ORDER BY username')).map(userView)});}
   if(action==='audit'){requireAdmin(u);const before=Number(url.searchParams.get('before'))||Number.MAX_SAFE_INTEGER;const logs=await all(db,'SELECT * FROM audit_log WHERE id<? ORDER BY id DESC LIMIT 201',before);return reply({ok:true,logs:logs.slice(0,200),more:logs.length>200});}
@@ -239,10 +245,10 @@ async function route({request:req,env}){
   if(!existing||existing.reporterUser!==u.username)fail(409,'Trùng mã phiếu hoặc phiếu đã bị xóa.');
   return reply({ok:true,...viewYear(row,u)});
  }
- if(['bulkBookings','previewMatrix','bookRoom','bookMatrix','editBooking','cancelBooking','logBooking','setCalendar'].includes(action)){
+ if(['setWeek','bulkBookings','previewMatrix','bookRoom','bookMatrix','editBooking','cancelBooking','logBooking','setCalendar'].includes(action)){
   if(!yearOk(b.year))fail(400,'Năm học không hợp lệ.');
   const adding=['previewMatrix','bookRoom','bookMatrix'].includes(action),editing=action==='editBooking';
-  if(action==='setCalendar')requireAdmin(u);
+  if(action==='setCalendar'||action==='setWeek')requireAdmin(u);
   if((adding||editing)&&!canRoom(u,b.roomId))fail(403,'Không có quyền đăng ký phòng này.');
   const now=new Date().toISOString();
   let keyList;
@@ -264,7 +270,10 @@ async function route({request:req,env}){
     return x;
    }
    if(b.revision!==undefined&&(!Number.isInteger(b.revision)||b.revision>row.revision||b.revision<row.calendar_rev||(action==='setCalendar'&&b.revision<row.booking_rev)))fail(409,'Dữ liệu đã thay đổi. Mở lại lịch để kiểm tra.');
-   if(action==='setCalendar'){
+   if(action==='setWeek'){
+    if(!Number.isInteger(b.revision)||!Number.isInteger(b.manualWeek)||b.manualWeek<0||b.manualWeek>37||(!b.manualWeek&&!y.weekStart))fail(400,'Chọn tuần từ 1 đến 37 hoặc cấu hình lịch tự động.');
+    y.manualWeek=b.manualWeek;
+   }else if(action==='setCalendar'){
     if(!monday(b.weekStart,b.year))fail(400,'Chọn ngày thứ Hai trong năm bắt đầu năm học.');
     const prior=calendarDays(y.weekStart,y.breaks);
     y.weekStart=b.weekStart;
