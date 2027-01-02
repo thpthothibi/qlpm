@@ -1,9 +1,19 @@
-﻿HTB QLPM 3.3.0 • CẬP NHẬT TỪ 3.2.0
+﻿HTB QLPM 3.3.1 • LỊCH PHÒNG MÁY TỰ CẬP NHẬT
+
+TỪ 3.3.0
+Sao lưu hai tệp cũ. Chép public/index.html vào dự án Cloudflare Pages hiện có và docs/index.html nếu dùng GitHub Pages. Kiểm tra tên miền API_BASE và connect-src trong docs nếu trường đã tùy chỉnh. Triển khai lại từng giao diện đang dùng và tải lại trang. Backend, schema D1 và bộ Windows giữ nguyên 3.3.0. Không đưa gói đầy đủ hoặc tệp ChayThu lên web. Để quay lại, phục hồi hai trang trước cập nhật.
+LỊCH ĐĂNG KÝ
+Mở Lịch đăng ký phòng máy. Khi tab hiển thị, kiểm tra phiên bản năm học mỗi 10 giây, khi quay lại tab và khi mạng trở lại. Nếu phiên bản thay đổi mới tải lại dữ liệu năm theo quyền tài khoản. Thời gian có thể dài hơn khi mạng chậm, hộp thoại đang mở, có dữ liệu chưa lưu hoặc đang ghi. Không tự lưu thay người dùng. Nút Cập nhật ngay kiểm tra mà không xóa lớp, bài dạy hoặc các tiết còn trống. Kiểm tra tuần lặp với chức năng xem trước. Chỉ dùng tài khoản phân quyền cùng phòng để đối chiếu. Khi hết phiên cần đăng nhập lại.
+KIỂM TRA
+Mở bằng hai tài khoản ở hai phiên trình duyệt riêng. Chọn cùng năm, phòng và tuần. GV thứ hai nhập lớp và chọn hai tiết, GV thứ nhất đăng ký một trong hai tiết. Sau khi tự cập nhật, GV thứ hai phải thấy tên, lớp và cảnh báo, còn một tiết hợp lệ. Thử hủy từ tài khoản thứ nhất và kiểm tra ô trống trở lại. Quyền đăng ký cuối cùng do máy chủ kiểm tra.
+Bản HTML ngoại tuyến mở riêng trong Chrome hoặc Edge. Bấm nút GV khác đặt / hủy thứ 2, tiết 1 sáng. Chờ tối đa một chu kỳ khi tab đang mở. Nút Đổi giáo viên chuyển vai trò mô phỏng. Dữ liệu mất khi tải lại và không ghi D1.
+
+NẾU ĐANG DÙNG 3.2.0
 
 1. Dừng các đợt kiểm kê, lưu hết các tab. Sao lưu phiên bản đang chạy, D1 và hồ sơ Windows. Không thay dữ liệu thật bằng mẫu thử.
 2. Gói 01 là bản cập nhật trên dự án cũ. Cloudflare Pages cần thay public/index.html và functions/storage.js trong cùng lần triển khai. Giữ functions/api/state.js, public/_headers, cấu hình D1, tên miền và các tệp khác của 3.2. Không triển khai riêng ZIP này thành dự án mới. Không cần thay schema SQL.
 3. Nếu dùng GitHub Pages, thay thêm docs/index.html. Đối chiếu API_BASE và connect-src với https://qlpm-hothibi.pages.dev trước khi cập nhật. Thay riêng docs không cập nhật phần kiểm tra của D1.
-4. Mở trang bằng tab mới và kiểm tra tiêu đề 3.3.0. Năm mới sẽ bỏ khoảng trắng trên web. D1 từ chối tạo năm trùng, kể cả cách viết cách nhau bằng khoảng trắng. Các năm cũ vẫn giữ nguyên. Khi phát hiện trùng, sao lưu từng năm, đối chiếu lịch, chữ ký, báo hỏng và tài sản trước khi quản trị viên xử lý. Không tự gộp hay xóa năm.
+4. Mở trang bằng tab mới và kiểm tra tiêu đề 3.3.1. Năm mới sẽ bỏ khoảng trắng trên web. D1 từ chối tạo năm trùng, kể cả cách viết cách nhau bằng khoảng trắng. Các năm cũ vẫn giữ nguyên. Khi phát hiện trùng, sao lưu từng năm, đối chiếu lịch, chữ ký, báo hỏng và tài sản trước khi quản trị viên xử lý. Không tự gộp hay xóa năm.
 5. Mẫu 05 → Đối chiếu phiếu báo hỏng để xem và xác nhận sửa các phiếu cũ theo nhật ký. Kiểm tra trạng thái lưu D1. Mẫu 01 lưu máy đã xóa vào hồ sơ năm. Dữ liệu đã mất trước khi nâng cấp không tự khôi phục.
 6. Tổng quan → Thêm biên bản. Chọn lần lượt một BienBan.json đã chốt của mỗi phòng cùng năm từ 3.2 trở lên. Các tệp chỉ nằm trong tab, cần xuất Excel trước khi đóng. Số thay đổi tính tại lúc chốt. Tệp mẫu chỉ dùng trong bản thử. Không đưa hồ sơ máy GV, dữ liệu học sinh hoặc các bản sao lưu lên web.
 
