@@ -65,6 +65,8 @@ export async function persist(db,row,y,actor,action){
     forms.length||action==='saveYear'||action==='restoreYear'?rev:row.forms_rev,calendar?rev:row.calendar_rev,
     hasBookings?rev:row.booking_rev,hasFaults?rev:row.fault_rev,label);
  }else{
+  // Compare the numeric year pair within the same D1 transaction, including old spaced labels.
+  add("INSERT INTO write_check(ok) SELECT 0 WHERE EXISTS(SELECT 1 FROM years WHERE substr(label,1,4)=? AND substr(label,-4)=?)",label.slice(0,4),label.slice(-4));
   add('INSERT INTO years(label,data,actor) VALUES(?,?,?)',label,json(metadata),actor);
   add('INSERT INTO year_state VALUES(?,?,?,?,?)',label,rev,rev,rev,rev);
  }
@@ -97,6 +99,7 @@ export async function persist(db,row,y,actor,action){
  add('INSERT INTO audit_log(actor,action,target,revision) VALUES(?,?,?,?)',actor,action,
   label+' · '+(hasBookings?diff.put.length+' tiết '+diff.put.slice(0,3).map(x=>x.roomId+'/T'+x.week).join(', '):hasFaults?'Phiếu báo hỏng':forms.join(', ')),rev);
  try{await db.batch(batch)}catch(e){
+  if(!row&&retryable(e))throw Object.assign(Error('Năm học đã tồn tại. Kiểm tra cả cách viết có dấu cách.'),{status:409});
   if(retryable(e))return null;
   if(/UNIQUE constraint failed: years.label/i.test(e.message))throw Object.assign(Error('Năm học đã tồn tại.'),{status:409});
   throw e;

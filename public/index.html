@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTB QLPM V2.5.2 Professional · Sổ Quản Lý Phòng Tin Học</title>
+  <title>HTB QLPM V3.3.0 Professional • NetSupport School · Sổ Quản Lý Phòng Tin Học</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
@@ -412,6 +412,7 @@
       flex-wrap: wrap;
       gap: 10px;
     }
+    #floor290:empty {display:none}
     .card-header h2 {
       margin: 0; font-size: 14.5px; font-weight: 700;
     }
@@ -637,6 +638,49 @@
 .weekInfo{background:#e8f3ff;color:#104e84;border-left:4px solid #1973cc;padding:10px 14px;margin:12px 0;border-radius:6px}.taskGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:10px;margin:14px 0}.taskGrid button{font:inherit;border:1px solid #c8dcec;border-radius:10px;text-align:left;background:#f3f8fd;color:#164771;padding:12px;cursor:pointer}.taskGrid strong{display:block;font-size:23px}.taskGrid button[aria-pressed=true]{background:#125794;color:white}.taskGrid button:hover{border-color:#1262ac}#taskRows td{overflow-wrap:anywhere;white-space:normal}
 .batchGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.batchGrid label{margin:4px 0!important}#batchRows label{background:#f3f7fc;padding:9px;border-radius:6px;cursor:pointer;font-size:13px}#batchRows label:has(:checked){background:#d8ebff}#scheduleDialog [role=alert]{white-space:pre-line}
 .sharedWeek{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#eaf4ff;border:1px solid #bcdafb;border-radius:10px;padding:12px 16px;color:#103e78;margin-bottom:14px}.sharedWeek b{font-size:17px}.sharedWeek small{display:block;margin-top:3px}.weekChecks{display:grid;grid-template-columns:repeat(auto-fill,minmax(65px,1fr));gap:6px;margin:10px 0 16px}.weekChecks label{padding:10px;border:1px solid #c6d9ef;border-radius:7px;cursor:pointer}.weekChecks label:has(:checked){background:#dcedff;color:#124587;font-weight:bold}#fromBox[hidden],#toBox[hidden],#pickWeeks[hidden]{display:none!important}@media print{.sharedWeek{display:none!important}}
+.bookCover{text-align:center;border:4px double #193962;padding:42px 10px;color:#193962;margin-bottom:22px}.bookCover h1{margin:55px 0 20px;line-height:1.35}.bookCover h2,.newSheet h3{margin:14px 0}.signRow{display:flex;gap:8px;text-align:center;justify-content:space-around}.signRow>div{flex:1;padding-bottom:22mm}
+@media print{
+ body:has(#proposalPage) #root,dialog,main input,main textarea,main select{display:none!important}
+ #proposalPage p{margin:18px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+ .bookCover{height:265mm;color:black;border:5px double black;margin:0;font-size:15pt;padding-top:32mm}.bookCover h1{margin:48mm 0 18mm;font-size:27pt}
+ .newSheet{break-before:page;line-height:1.6}
+ .app-shell,.main-wrap,.card,.content-container,.table-wrap,.card-body{display:block!important;width:100%!important;max-width:100%!important;overflow:visible!important;height:auto!important;min-height:0!important}
+ .app-shell .no-print{display:none!important}
+ .paperValue{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1em}
+ table.data-table{border-collapse:collapse;width:100%!important;min-width:0!important;table-layout:fixed;font:10pt/1.18 "Times New Roman",serif!important}
+ table.data-table th,table.data-table td,.tri-btn,.badge{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;padding:4px!important;font:inherit!important;color:black!important;position:static!important}
+ table.data-table th{font-weight:bold!important} main:not([data-form=reports]) table.data-table th{width:auto!important}table.data-table th:first-child[style*="45px"]{width:10mm!important}
+ table.data-table .tri-btn{width:auto!important;height:auto!important;padding:0!important}
+ tr,.signBlock{break-inside:avoid}thead{display:table-header-group}.signBlock{font-size:11pt}
+ .weekly-signatures{font-size:10pt;gap:12px;justify-content:space-evenly;margin-top:8px}.weekly-signatures>div{flex:1 0 29%;min-width:0;max-width:49%}
+ .signature-slot{min-height:20mm}.reportEnd{break-inside:avoid}
+}
+@media print{
+ main[data-form=m03] .data-table th:nth-child(2){width:35%!important}
+ main[data-form=m03] .data-table th:last-child{width:24%!important}
+ main[data-form=m03] .form-group, main[data-form=m03] .form-grid-2{margin:0 0 2px!important}
+ main[data-form=m03] .form-group label{display:inline-block}
+ main[data-form=m03] .form-group .paperValue{display:inline!important;margin-left:10px}
+ main[data-form=m03] .form-grid-2{grid-template-columns:1fr 1fr!important}
+ main[data-form=m02a] .data-table th:last-child{width:23%!important}
+ main[data-form=bookings] .data-table td,main[data-form=bookings] .data-table th,main[data-form=m02a] .data-table td,main[data-form=m01] .data-table td,main[data-form=m03] .data-table td{padding:2px 3px!important}
+ main[data-form=bookings] h3{font-size:11pt;margin:6px 0 0!important;break-after:avoid}
+ main[data-form=bookings] .table-wrap{margin-top:4px!important}
+ main[data-form=m01] .data-table th:nth-child(5){width:24%!important}
+ main[data-form=m05] .data-table th:nth-child(4),main[data-form=m05] .data-table th:nth-child(5){width:15%!important}
+ main[data-form=m05] .data-table{font-size:9pt!important}
+ main[data-form=m01] .data-table th:nth-child(7){width:12%!important}
+ main[data-form=faults] .data-table th:nth-child(6){width:25%!important}
+
+ .data-table tbody tr:last-child{break-before:avoid}
+}
+@media print{
+ main:is([data-form=m01],[data-form=m02a]) table.data-table td{padding:1px 3px!important;font-size:9.5pt!important}
+ main[data-form=m02a] .form-grid-3{grid-template-columns:1fr 1fr 2fr!important;margin-bottom:0!important}
+ main[data-form=m02a] .form-group{margin:0!important;gap:0!important}
+ main[data-form=m02a] .form-group>div{padding:1px!important}
+ .signBlock{break-before:avoid}
+}
 </style>
 </head>
 <body>
@@ -1018,7 +1062,10 @@ function countPendingFaults() {
   return (yd.faultReports || []).filter(f => f.status !== 'Đã khắc phục').length;
 }
 
-function printHeaderHTML(formCode, formTitle) {
+function displayDateVN(value){
+ return String(value??'').replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1');
+}
+function printHeaderHTML(formCode, formTitle, scope=getRoomName(uiState.roomId), year=appState.activeYear) {
   return `
     <div class="print-only" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
@@ -1030,29 +1077,114 @@ function printHeaderHTML(formCode, formTitle) {
       </div>
       <div style="text-align:center;font-weight:bold;font-size:14pt;margin:8px 0 4px;">${esc(formTitle)}</div>
       <div style="text-align:center;font-size:11pt;">
-        Phòng máy: <strong>${esc(getRoomName(uiState.roomId))}</strong> &nbsp;|&nbsp; Năm học: <strong>${esc(appState.activeYear)}</strong>
+        Phạm vi: <strong>${esc(scope)}</strong> &nbsp;|&nbsp; Năm học: <strong>${esc(year)}</strong>
       </div>
     </div>
   `;
 }
 
-function printSignHTML(leftTitle = 'Người phụ trách phòng máy', rightTitle = 'Người kiểm tra / xác nhận') {
-  return `
-    <div class="print-only print-sign-grid">
-      <div class="print-sign-col">
-        <strong>${esc(leftTitle)}</strong><br/>
-        <i>(Ký, ghi rõ họ tên)</i>
-        <div style="height:64px;"></div>
-      </div>
-      <div class="print-sign-col">
-        <i>TP. Hồ Chí Minh, ngày ..... tháng ..... năm 20.....</i><br/>
-        <strong>${esc(rightTitle)}</strong><br/>
-        <i>(Ký, ghi rõ họ tên)</i>
-        <div style="height:64px;"></div>
-      </div>
-    </div>
-  `;
+const deviceKinds=['Máy học sinh','Máy giáo viên','Thiết bị dùng chung'];
+function deviceKind(row){
+ if(deviceKinds.includes(row.kind))return row.kind;
+ return /^máy (giáo viên|gv)\b/iu.test(row.name||'')?deviceKinds[1]:deviceKinds[0];
 }
+const computers=rd=>(rd.m01||[]).filter(d=>deviceKind(d)!==deviceKinds[2]);
+const dateLine='<div style="text-align:right;font-style:italic;margin:14px 0 10px">TP. Hồ Chí Minh, ngày ..... tháng ..... năm ........</div>';
+function printSignHTML(...roles){
+ if(!roles.length)roles=['QUẢN LÝ PHÒNG MÁY','HIỆU TRƯỞNG'];
+ else roles.push('DUYỆT CỦA HIỆU TRƯỞNG');
+ return '<div class="print-only signBlock">'+dateLine+'<div class="signRow">'+roles.map(t=>'<div><b>'+esc(t.toUpperCase())+'</b><br><i>(Ký, ghi rõ họ tên)</i></div>').join('')+'</div></div>';
+}
+function weekSheet(occupied){
+ return printHeaderHTML('LỊCH TUẦN','LỊCH SỬ DỤNG PHÒNG MÁY · TUẦN '+bookingWeek)+
+ '<div class="print-only"><table class="data-table"><thead><tr><th>Buổi · Tiết</th>'+Array.from({length:7},(_,i)=>'<th>'+schoolDay(i+2)+' '+schoolDate(bookingWeek,i+2)+'</th>').join('')+'</tr></thead><tbody>'+
+ Array.from({length:10},(_,i)=>'<tr><th>'+bookingSession(i+1)+' · '+bookingPeriod(i+1)+'</th>'+Array.from({length:7},(_,j)=>{
+ const x=occupied.get((j+2)+'|'+(i+1));return '<td>'+(x?esc(x.className)+'<br>'+esc(x.teacher):esc(lockedSlot(bookingWeek,j+2,i+1,uiState.roomId)||'—'))+'</td>';
+ }).join('')+'</tr>').join('')+'</tbody></table><h3 style="margin-top:12px">Chi tiết bàn giao'+(showCancelled?' (gồm lịch đã hủy)':'')+'</h3></div>';
+}
+const defaultRules=['Sử dụng phòng theo lịch đăng ký. Giáo viên kiểm tra và nhận phòng trước giờ học.','Ngồi đúng vị trí. Kiểm tra máy và báo ngay thiết bị hỏng cho giáo viên.','Không tự ý thay đổi cấu hình, cài phần mềm hoặc di chuyển thiết bị.','Không mang thức ăn, đồ uống vào phòng. Giữ an toàn điện và lối thoát hiểm.','Đăng xuất tài khoản cá nhân, tắt thiết bị theo hướng dẫn và vệ sinh vị trí học.','Giáo viên kiểm tra, ghi nhận sự cố và bàn giao phòng sau buổi học.'].map((t,i)=>(i+1)+'. '+t).join('\n\n');
+function renderOpening(){
+ const rd=getRoomData(),year=esc(appState.activeYear),room=esc(getRoomName(uiState.roomId));
+ return `<section class="card"><div class="card-body">
+ <p class="no-print weekInfo">In 3 trang đầu cho ${room}. Bảng phân công dùng chung cho cả năm học. Chỉnh nội dung tại đây không thay đổi quyền tài khoản.</p>
+ <div class="bookCover"><b>SỞ GIÁO DỤC VÀ ĐÀO TẠO TP. HỒ CHÍ MINH<br>TRƯỜNG THPT HỒ THỊ BI</b><h1>SỔ THEO DÕI<br>PHÒNG TIN HỌC</h1><h2>${room}</h2><b>Năm học ${year}</b></div>
+ <section class="newSheet">${printHeaderHTML('PHÂN CÔNG','BẢNG PHÂN CÔNG PHỤ TRÁCH PHÒNG MÁY','Toàn trường')}<h3 class="no-print">Phân công năm học ${year}</h3>
+ <table class="data-table"><thead><tr><th>Phòng</th><th>Họ tên người phụ trách</th><th>Nhiệm vụ / Thời gian</th></tr></thead><tbody>${ROOMS.map(r=>{
+ const d=getRoomData(r.id),names=(appState.users||[]).filter(u=>u.active&&u.caretakerRooms?.includes(r.id)).map(u=>u.fullName).join(', ');
+ return `<tr><td>${esc(r.name)}</td>${['assignment','duty'].map(k=>`<td><textarea class="form-control" rows="2" aria-label="${r.id} ${k}" onchange="getRoomData('${r.id}').${k}=this.value;saveState()">${esc(d[k]??(k==='assignment'?(d.caretaker||names):'Cả năm học'))}</textarea></td>`).join('')}</tr>`;
+ }).join('')}</tbody></table>${printSignHTML()}</section>
+ <section class="newSheet">${printHeaderHTML('NỘI QUY','NỘI QUY PHÒNG TIN HỌC')}<h3 class="no-print">Nội quy · ${room}</h3><textarea rows="15" class="form-control" onchange="getRoomData().rules=this.value;saveState()">${esc(rd.rules??defaultRules)}</textarea>${printSignHTML()}</section></div></section>`;
+}
+function proposal(i){
+ if(!isAdmin())return;
+ const r=getRoomData().m05[i],p=r.proposal||{};
+ schedulePopup('Phiếu đề xuất · '+r.code,`<p>${esc(r.device)} · ${esc(r.desc)}</p><label>Hình thức<select class="form-control" name="type">${['Sửa chữa','Mua sắm','Thanh lý'].map(v=>'<option '+(p.type===v?'selected':'')+'>'+v+'</option>').join('')}</select></label>
+ <label>Nội dung, quy cách và số lượng<textarea required name="detail" class="form-control" rows="4">${esc(p.detail??(r.parts||r.action))}</textarea></label>
+ <label>Kinh phí dự kiến (đồng, nếu có)<input class="form-control" type="number" min="0" max="999999999999" name="cost" value="${esc(p.cost)}"></label>`,async f=>{
+ const detail=f.get('detail').trim();if(!detail)throw Error('Nhập nội dung đề xuất.');
+ r.proposal={type:f.get('type'),detail,cost:f.get('cost')};saveState();
+ if(!await flush())throw Error('Chưa lưu được phiếu. Kiểm tra đồng bộ trước khi in.');
+ const q=r.proposal;
+ byEl('scheduleDialog').close();
+ const page=document.createElement('article');page.id='proposalPage';page.className='print-only';
+ page.innerHTML=printHeaderHTML('MẪU 05 · '+r.code,'PHIẾU ĐỀ XUẤT '+q.type.toUpperCase())+'<p>Kính gửi: Hiệu trưởng Trường THPT Hồ Thị Bi và bộ phận Tài vụ – Thiết bị</p>'+
+ [['Ngày ghi nhận',displayDateVN(r.date)],['Thiết bị',r.device],['Hiện trạng',r.desc],['Nội dung đề xuất',q.detail],['Kinh phí dự kiến',q.cost?Number(q.cost).toLocaleString('vi-VN')+' đồng':'...........................'],['Ý kiến phê duyệt','......................................................................................']].map(([k,v])=>'<p><b>'+k+': </b>'+esc(v)+'</p>').join('')+printSignHTML('Quản lý phòng máy','Tài vụ – Thiết bị');
+ document.body.append(page);window.print();return true;
+ },'Lưu và in / Xuất PDF');
+}
+function inventory(rows){
+ const map=new Map();
+ for(const r of rows){
+ const id=r.name.trim().toLocaleLowerCase('vi').replace(/\s+/g,' ');
+ const item=map.get(id)||{name:r.name,unit:r.unit,inQty:0,outQty:0,balance:0};
+ if(!id||!r.unit.trim()||item.unit!==r.unit||!Number.isSafeInteger(r.qty)||r.qty<=0||!['Nhập','Xuất'].includes(r.type))throw Error('Kiểm tra tên, số lượng và đơn vị tính thống nhất cho '+r.name);
+ item[r.type==='Nhập'?'inQty':'outQty']+=r.qty;
+ item.balance=item.inQty-item.outQty;
+ if(item.balance<0)throw Error('Không đủ tồn kho '+r.name+' vào ngày '+r.date);
+ map.set(id,item);
+ }
+ return [...map.values()];
+}
+function stockEntry(){
+ if(!isAdmin())return;
+ const d=getRoomData();
+ schedulePopup('Ghi nhập / xuất · '+getRoomName(uiState.roomId),`<div class="batchGrid"><label>Ngày<input type="date" required name="date" value="${todayISO()}" class="form-control"></label><label>Nghiệp vụ<select name="type" class="form-control"><option>Nhập</option><option>Xuất</option></select></label></div>
+ <label>Tên vật tư<input name="name" list="items260" class="form-control" required maxlength="100"></label><datalist id="items260">${inventory(d.stock||[]).map(i=>'<option value="'+esc(i.name)+'"></option>').join('')}</datalist>
+ <div class="batchGrid"><label>Đơn vị<input name="unit" class="form-control" required value="cái" maxlength="20"></label><label>Số lượng<input class="form-control" name="qty" required type="number" min="1" max="999999" value="1"></label></div>
+ <label>Chứng từ / Người nhận / Mã sự cố<input name="note" class="form-control" maxlength="200"></label>`,f=>{
+ const row=Object.fromEntries(f);row.name=row.name.trim();row.unit=row.unit.trim();row.qty=Number(row.qty);
+ const rows=[...(d.stock||[]),row].sort((a,b)=>a.date.localeCompare(b.date));inventory(rows);
+ d.stock=rows;saveState();renderApp();return true;
+ });
+}
+function dropStock(i){
+ if(!isAdmin()||!confirm('Xóa dòng nhập / xuất này?'))return;
+ const d=getRoomData(),rows=d.stock.filter((_,j)=>i!==j);
+ try{inventory(rows);d.stock=rows;saveState();renderApp()}catch(e){showToast(e.message)}
+}
+function renderStock(){
+ const rows=getRoomData().stock||[];let items;
+ try{items=inventory(rows)}catch(e){return '<p class="weekInfo">Sổ vật tư không hợp lệ. Kiểm tra bản sao lưu. '+esc(e.message)+'</p>'}
+ return `<section class="card"><div class="card-header"><h2>Sổ vật tư · ${esc(getRoomName(uiState.roomId))}</h2><button class="btn" onclick="stockEntry()">+ Nhập / xuất</button></div><div class="card-body">
+ ${printHeaderHTML('VẬT TƯ','SỔ THEO DÕI LINH KIỆN, VẬT TƯ')}<p class="weekInfo no-print">Ghi tồn đầu năm bằng một dòng Nhập. Dùng cùng tên và đơn vị khi xuất. Mỗi phòng có sổ riêng.</p>
+ <div class="table-wrap"><table class="data-table"><thead><tr><th>Vật tư</th><th>Đơn vị</th><th>Nhập</th><th>Xuất</th><th>Tồn</th></tr></thead><tbody>${items.map(x=>'<tr>'+[x.name,x.unit,x.inQty,x.outQty,x.balance].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="5">Chưa có vật tư.</td></tr>'}</tbody></table></div>
+ <h3 style="margin:20px 0 8px">Nhật ký nhập – xuất</h3>
+ <div class="table-wrap"><table class="data-table"><thead><tr><th>Ngày</th><th>Loại</th><th>Vật tư</th><th>Đơn vị</th><th>Số lượng</th><th>Chứng từ / Người nhận / Mã sự cố</th><th class="no-print">Sửa sai</th></tr></thead><tbody>${rows.map((x,i)=>'<tr>'+[displayDateVN(x.date),x.type,x.name,x.unit,x.qty,x.note].map(v=>'<td>'+esc(v)+'</td>').join('')+'<td class="no-print"><button class="btn" onclick="dropStock('+i+')">Xóa</button></td></tr>').join('')}</tbody></table></div>${printSignHTML()}</div></section>`;
+}
+window.addEventListener('beforeprint',()=>{
+ const page=document.createElement('style');page.id='paperMode';
+ page.textContent='@page{size:A4 '+(!byEl('proposalPage')&&['m01','m02a','m03','m05','bookings','faults','stock'].includes(uiState.tab)?'landscape':'portrait')+';margin:12mm}';
+ document.head.append(page);
+ document.querySelectorAll('main input,main textarea,main select').forEach(el=>{
+ if(el.closest('.no-print')||el.type==='hidden'||el.type==='checkbox'||el.nextElementSibling?.classList.contains('paperValue'))return;
+ const span=document.createElement('span');span.className='print-only paperValue';
+ span.textContent=(el.tagName==='SELECT'?el.selectedOptions[0]?.textContent:el.type==='date'?el.value.split('-').reverse().join('/'):el.value)||'—';
+ el.after(span);
+ });
+});
+window.addEventListener('afterprint',()=>document.querySelectorAll('.paperValue,#paperMode,#proposalPage').forEach(e=>e.remove()));
+
+
 
 /* =========================================================
    AUTH LOGIC
@@ -1064,6 +1196,8 @@ async function handleLogin(e){
  catch(err){currentUser=null;renderApp();showToast(err.message);}finally{loading=false;}
 }
 async function logout(){
+ job=null;agentDir=null;agentText="";floorState=null;await rememberDir(null);
+ pcDisconnect();
  if(!await flush()){showToast('Còn dữ liệu chưa lưu. Tải bản nháp hoặc Làm mới trước khi đăng xuất.');return;}
  try{await api('logout',{});currentUser=null;appState=createDefaultState();renderApp();}catch(e){showToast(e.message);}
 }
@@ -1097,7 +1231,8 @@ function closeYearModal() {
 }
 async function confirmAddYear(){
  if(!isAdmin()||!await flush())return;
- const val=document.getElementById('newYearInput').value.trim();
+ const val=document.getElementById('newYearInput').value.trim().replace(/\s*-\s*/,'-');
+ if(Object.keys(appState.years).some(y=>y.replace(/\s/g,'')===val))return showToast('Năm học này đã tồn tại.');
  if(!/^\d{4}\s*-\s*\d{4}$/.test(val))return showToast('Nhập đúng định dạng 2027 - 2028.');
  const year=createEmptyYear(val),prev=getYearData();
  ROOMS.forEach(r=>{year.rooms[r.id].m01=structuredClone(prev.rooms[r.id]?.m01||[]);year.rooms[r.id].m02=structuredClone(prev.rooms[r.id]?.m02||[]);});
@@ -1165,6 +1300,8 @@ function getMenuSections() {
     {
       label: 'SỔ QUẢN LÝ PHÒNG MÁY',
       items: [
+        {id:'opening',icon:'📘',text:'Bìa, phân công & nội quy'},
+        {id:'stock',icon:'📦',text:'Sổ vật tư'},
         { id: 'm01', icon: '🖥️', text: 'Mẫu 01 · Danh mục thiết bị' },
         { id: 'm02', icon: '💿', text: 'Mẫu 02 · Phần mềm & cấu hình' },
         { id: 'm02a', icon: '🔍', text: 'Mẫu 02A · Kiểm tra từng máy' },
@@ -1247,7 +1384,7 @@ function renderLogin() {
             ${needsSetup?'Khởi tạo quản trị viên':'Đăng nhập hệ thống'}
           </button>
         </form>
-        <p style="font-size:12px;color:#475569">HTB QLPM V2.5.2 · Dữ liệu lưu trên Cloudflare D1. Không có tài khoản mặc định. </p>
+        <p style="font-size:12px;color:#475569">HTB QLPM V3.3.0 · Dữ liệu lưu trên Cloudflare D1. Không có tài khoản mặc định. </p>
 
       </div>
     </div>
@@ -1263,7 +1400,7 @@ function computeDashboardStats() {
   let totalInc = 0, fixedInc = 0;
   const perRoom = allowedRooms().map(r => {
     const rd = yd.rooms[r.id] || createEmptyRoomData(r.id);
-    const devices = rd.m01 || [];
+    const devices = computers(rd);
     const rTotal = devices.length;
     const rGood = devices.filter(d => d.status === 'Tốt').length;
     const rErr = devices.filter(d => d.status === 'Hỏng' || d.status === 'Lỗi').length;
@@ -1282,14 +1419,64 @@ function computeDashboardStats() {
   return { total, good, err, backup, unknown, totalInc, fixedInc, pendingFaults, readyPct, perRoom };
 }
 
+let school330=new Map(),schoolOwner330=null,schoolYear330='';
+function checkSummary330(j,year){
+ const bad=()=>{throw Error('Biên bản sai năm, sai số liệu hoặc chưa chốt. Kiểm tra phòng '+String(j?.room||'?').slice(0,8))};
+ if(!j||!Array.isArray(j.changes||[])||(j.changes||[]).some(row=>!Array.isArray(row)||row.length!==5)||!ROOMS.some(r=>r.id===j.room)||j.year!==year||!Array.isArray(j.rows)||!Array.isArray(j.eligible)||!Number.isInteger(j.total)||j.total<2||j.total>500||j.total!==j.rows.length||!Number.isInteger(j.valid)||j.valid<1||j.valid!==j.eligible.length||new Set(j.eligible).size!==j.valid||j.status!==(j.total===j.valid?'ĐỦ':'CHỐT THIẾU')||!/^\d{8}_\d{6}(_\d{6})?$/.test(j.time)||!/^[a-f0-9]{12}$/.test(j.batch))bad();
+ const codes=new Set(),eligible=new Set(j.eligible);
+ for(const r of j.rows){
+ if(!r||['cpu','disk','serial'].some(k=>typeof (r[k]??'')!=='string')||typeof r.code!=='string'||!r.code.trim()||codes.has(r.code.trim().toUpperCase())||typeof r.host!=='string'||typeof r.alert!=='string')bad();
+ codes.add(r.code.trim().toUpperCase());
+ if(eligible.delete(r.code)&&(!r.host||!r.cpu||!r.disk||!(Number.isFinite(r.ram)&&r.ram>0)))bad();
+ }
+ if(eligible.size||!j.eligible.some(x=>x!==j.teacher)||j.teacher&&!j.rows.some(r=>r.code===j.teacher))bad();
+ return j;
+}
+function schoolRows330(){
+ const rows=ROOMS.map(({id})=>{
+ const j=school330.get(id);
+ if(!j)return [id,'Chưa nhận','','','','',''];
+ return [id,j.status,j.total,j.valid,j.total-j.valid,new Set((j.changes||[]).map(x=>x[0])).size,j.time.replace(/^(....)(..)(..)_(..)(..)(..).*$/,'$3/$2/$1 $4:$5:$6')];
+ });
+ return [['Phòng','Trạng thái','Danh mục','Đủ cấu hình','Thiếu','Máy thay đổi','Thời điểm chốt'],...rows,['Tổng đã nhận',school330.size+'/4 phòng',...[2,3,4,5].map(i=>rows.reduce((n,r)=>n+Number(r[i]),0)),'']];
+}
+function schoolPanel330(){
+ if(currentUser!==schoolOwner330||schoolYear330!==appState.activeYear){school330.clear();schoolOwner330=currentUser;schoolYear330=appState.activeYear}
+ if(duplicateYear330())return '<div class="card card-body">Trùng tên năm học sau khi bỏ khoảng trắng. Sao lưu và đối chiếu trước khi kiểm kê.</div>';
+ return '<div class="card"><div class="card-header"><h2>Kiểm kê toàn trường · '+esc(appState.activeYear)+'</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><label class="btn btn-sm btn-success">Thêm biên bản<input type="file" accept=".json" multiple hidden onchange="readSchool330(this.files)"></label>'+(school330.size?'<button class="btn btn-sm" onclick="downloadSchool330()">Excel tổng hợp</button><button class="btn btn-sm" onclick="school330.clear();renderApp()">Bỏ chọn</button>':'')+'</div></div><div class="card-body">Chọn BienBan.json đã chốt của từng phòng. Chỉ xử lý trong tab này, không ghi D1.'+(school330.size?'<div class="table-wrap"><table class="data-table">'+schoolRows330().map((r,i)=>'<tr>'+r.map(v=>i===0||i===5?'<th>'+esc(String(v))+'</th>':'<td>'+esc(String(v))+'</td>').join('')+'</tr>').join('')+'</table></div>':'')+'</div></div>';
+}
+async function readSchool330(files){
+ const user=currentUser,label=appState.activeYear,next=new Map(school330),seen=new Set();
+ if(!isAdmin()||duplicateYear330())return;
+ try{
+ for(const f of Array.from(files)){
+ if(f.size>32000000)throw Error('Tệp lớn hơn 32 MB');
+ const j=checkSummary330(JSON.parse(await f.text()),label.replace(/\s/g,''));
+ if(seen.has(j.room))throw Error('Chọn một biên bản cho mỗi phòng.');
+ seen.add(j.room);
+ if(next.has(j.room)&&!confirm('Thay biên bản '+j.room+' bằng đợt '+j.batch+'?'))return;
+ next.set(j.room,j);
+ }
+ if(currentUser!==user||appState.activeYear!==label||!isAdmin())return;
+ school330=next;renderApp();
+ }catch(e){showToast(e.message)}
+}
+function downloadSchool330(){
+ if(!isAdmin()||schoolOwner330!==currentUser||schoolYear330!==appState.activeYear)return;
+ const rows=[['HTB • Kiểm kê',schoolYear330],...schoolRows330(),[],['Phòng','Đợt','Mã máy','Tên Windows','Kết quả','CPU','RAM GB','Ổ đĩa','Serial','Cảnh báo']];
+ for(const j of school330.values())for(const r of j.rows)rows.push([j.room,j.batch,r.code,r.host,j.eligible.includes(r.code)?'Đủ':'Thiếu',r.cpu||'',r.ram||'',r.disk||'',r.serial||'',r.alert]);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makeXlsx(rows)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Kiem_ke_'+schoolYear330+'_'+school330.size+'_phong.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
 function renderDashboard() {
   const st = computeDashboardStats();
   return `
+    ${isAdmin()?schoolPanel330():''}
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Tổng số máy (${st.perRoom.length} phòng)</div>
+        <div class="kpi-label">Tổng máy tính (${st.perRoom.length} phòng)</div>
         <div class="kpi-value">${st.total}</div>
-        <div class="kpi-sub">Chưa cập nhật trạng thái: <b>${st.unknown}</b> máy · ${esc(appState.activeYear)}</div>
+        <div class="kpi-sub">HS: ${st.perRoom.reduce((n,r)=>n+computers(getRoomData(r.id)).filter(x=>deviceKind(x)===deviceKinds[0]).length,0)} · GV: ${st.perRoom.reduce((n,r)=>n+computers(getRoomData(r.id)).filter(x=>deviceKind(x)===deviceKinds[1]).length,0)} · Dùng chung: ${st.perRoom.reduce((n,r)=>n+getRoomData(r.id).m01.length-r.rTotal,0)}<br>Chưa cập nhật trạng thái: <b>${st.unknown}</b> máy · ${esc(appState.activeYear)}</div>
       </div>
       <div class="kpi-card green">
         <div class="kpi-label">Hoạt động tốt / Sẵn sàng</div>
@@ -1319,7 +1506,7 @@ function renderDashboard() {
       </div>
       <div class="card">
         <div class="card-header light"><h2>Tỷ lệ khắc phục sự cố</h2></div>
-        <div class="card-body"><div class="chart-box">${st.totalInc+(getYearData().faultReports||[]).filter(f=>!f.syncedM05).length===0?'<div style="height:100%;display:grid;place-items:center;text-align:center;color:#64748b">Chưa phát sinh sự cố trong năm học</div>':'<canvas id="chartFixRate"></canvas>'}</div></div>
+        <div class="card-body"><div class="chart-box">${st.totalInc+(getYearData().faultReports||[]).filter(f=>!getYearData().rooms[f.roomId]?.m05?.some(x=>x.code==='SC-'+f.id)).length===0?'<div style="height:100%;display:grid;place-items:center;text-align:center;color:#64748b">Chưa phát sinh sự cố trong năm học</div>':'<canvas id="chartFixRate"></canvas>'}</div></div>
       </div>
     </div>
 
@@ -1395,7 +1582,7 @@ function mountCharts() {
       if (m >= 1 && m <= 12) monthCounts[m - 1]++;
     });
   });
-  (yd.faultReports || []).filter(f=>!f.syncedM05).forEach(f => {
+  (yd.faultReports || []).filter(f=>!getYearData().rooms[f.roomId]?.m05?.some(x=>x.code==='SC-'+f.id)).forEach(f => {
     const m = parseInt((f.date || '').split('-')[1], 10);
     if (m >= 1 && m <= 12) monthCounts[m - 1]++;
   });
@@ -1421,7 +1608,7 @@ function mountCharts() {
 
   const ctx3 = document.getElementById('chartFixRate');
   if (ctx3) {
-    const pending=(yd.faultReports||[]).filter(f=>!f.syncedM05);
+    const pending=(yd.faultReports||[]).filter(f=>!yd.rooms[f.roomId]?.m05?.some(x=>x.code==='SC-'+f.id));
     const done=st.fixedInc+pending.filter(f=>f.status==='Đã khắc phục').length;
     const open=st.totalInc-st.fixedInc+pending.filter(f=>f.status!=='Đã khắc phục').length;
     chartInstances.fix = new Chart(ctx3, {
@@ -1497,7 +1684,7 @@ function renderFaults() {
       </div>
     </div>
 
-    <div class="card">
+    <div class="card">${printHeaderHTML('BÁO HỎNG','DANH SÁCH PHIẾU BÁO HỎNG · '+(uiState.faultFilter==='ALL'?'TẤT CẢ':uiState.faultFilter.toUpperCase()),isAdmin()?'Tất cả phòng':'Phiếu cá nhân')}
       <div class="card-header light">
         <h2>Danh sách phiếu báo hỏng (${filtered.length})</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1525,7 +1712,7 @@ function renderFaults() {
               </tr>
             </thead>
             <tbody>
-              ${filtered.length === 0 ? `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:18px;">Chưa có phiếu báo hỏng nào.</td></tr>` : filtered.map(f => `
+              ${filtered.length === 0 ? `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:18px;">Chưa có phiếu báo hỏng nào.</td>${isAdmin()?'<td class="no-print"></td>':''}</tr>` : filtered.map(f => `
                 <tr>
                   <td><strong>${esc(f.id)}</strong></td>
                   <td>${esc(f.date)}</td>
@@ -1545,7 +1732,7 @@ function renderFaults() {
                         <option ${f.status==='Đang sửa'?'selected':''}>Đang sửa</option>
                         <option ${f.status==='Đã khắc phục'?'selected':''}>Đã khắc phục</option>
                       </select>
-                      ${!f.syncedM05 ? `<button class="btn btn-sm btn-primary" onclick="syncFaultToM05(${jsArg(f.id)})">→ Mẫu 05</button>` : ''}
+                      ${!getRoomData(f.roomId).m05.some(x=>x.code==='SC-'+f.id) ? `<button class="btn btn-sm btn-primary" onclick="syncFaultToM05(${jsArg(f.id)})">→ Mẫu 05</button>` : ''}
                       <button class="btn btn-sm" onclick="deleteFault(${jsArg(f.id)})">🗑️</button>
                     </td>
                   ` : ''}
@@ -1555,7 +1742,7 @@ function renderFaults() {
           </table>
         </div>
       </div>
-    </div>
+    ${printSignHTML()}</div>
   `;
 }
 
@@ -1571,13 +1758,38 @@ async function submitFaultReport(e){
 }
 
 
+function duplicateYear330(){
+ return Object.keys(appState.years).filter(y=>y.replace(/\s/g,'')===appState.activeYear.replace(/\s/g,'')).length>1;
+}
+function linked330(row){
+ return (getYearData().faultReports||[]).find(f=>f.roomId===uiState.roomId&&'SC-'+f.id===row.code);
+}
+function renameRepair330(i,value){
+ const rows=getRoomData().m05,code=value.trim();
+ if(!code||/^SC-BH-/i.test(code)||linked330(rows[i])||rows.some((r,j)=>j!==i&&r.code===code)){renderApp();return showToast('Mã trùng hoặc dành cho phiếu báo hỏng.')}
+ rows[i].code=code;saveState();
+}
+function setRepair330(i,status){
+ const rd=getRoomData(),row=rd.m05[i],f=linked330(row);
+ const fixed=status==='Đã khắc phục';
+ row.status=status;row.doneDate=fixed?(row.doneDate||todayISO()):'';
+ if(f){f.status=fixed?'Đã khắc phục':'Đang sửa';f.syncedM05=true}
+ const d=rd.m01.find(x=>x.code===row.device);
+ if(d&&fixed&&['Hỏng','Lỗi'].includes(d.status)&&!rd.m05.some(x=>x!==row&&x.device===row.device&&x.status!=='Đã khắc phục')&&confirm('Đã kiểm tra thực tế và chuyển '+d.code+' sang Tốt?'))d.status='Tốt';
+ saveState();renderApp();
+}
+function dropRepair330(i){
+ const rd=getRoomData(),f=linked330(rd.m05[i]);
+ if(f)f.syncedM05=false;
+ rd.m05.splice(i,1);saveState();renderApp();
+}
 function updateFaultStatus(id, status) {
   const yd = getYearData();
   const f = yd.faultReports.find(x => x.id === id);
   if (f) {
     f.status = status;
     const linked=getRoomData(f.roomId).m05.find(x=>x.code==='SC-'+f.id);
-    if(linked){if(status==='Đã khắc phục')linked.status='Đã khắc phục';else if(!['Đề xuất thay thế / Thanh lý','Chuyển cấp'].includes(linked.status))linked.status='Đang xử lý';if(status==='Đã khắc phục'&&!linked.doneDate)linked.doneDate=todayISO();}
+    if(linked){if(status==='Đã khắc phục')linked.status='Đã khắc phục';else if(!['Đề xuất thay thế / Thanh lý','Chuyển cấp'].includes(linked.status))linked.status='Đang xử lý';if(status==='Đã khắc phục'&&!linked.doneDate)linked.doneDate=todayISO();if(status!=='Đã khắc phục')linked.doneDate='';}
     saveState(`Đã cập nhật trạng thái: ${status}`);
     renderApp();
   }
@@ -1586,7 +1798,8 @@ function updateFaultStatus(id, status) {
 function syncFaultToM05(id) {
   const yd = getYearData();
   const f = yd.faultReports.find(x => x.id === id);
-  if (!f || f.syncedM05) return;
+  if(!f||!isAdmin())return;
+  if(getRoomData(f.roomId).m05.some(x=>x.code==='SC-'+f.id))return;
   const rd = getRoomData(f.roomId);
   if (!rd.m05) rd.m05 = [];
   rd.m05.unshift({
@@ -1608,6 +1821,8 @@ function syncFaultToM05(id) {
 function deleteFault(id) {
   if (!confirm('Xóa phiếu báo hỏng này?')) return;
   const yd = getYearData();
+  const f=yd.faultReports.find(x=>x.id===id);
+  if(f&&getRoomData(f.roomId).m05.some(x=>x.code==='SC-'+id))return showToast('Còn dòng sửa chữa liên kết. Hãy xử lý Mẫu 05 trước.');
   yd.faultReports = yd.faultReports.filter(x => x.id !== id);
   saveState('Đã xóa phiếu báo hỏng');
   renderApp();
@@ -1616,6 +1831,406 @@ function deleteFault(id) {
 /* =========================================================
    RENDER: MẪU 01 - DANH MỤC MÁY TÍNH & THIẾT BỊ
    ========================================================= */
+function fillRoom49(){
+ if(!isAdmin()||job||blocked)return;
+ const rd=getRoomData(),list=computers(rd),room=uiState.roomId;
+ const gv=list.filter(d=>deviceKind(d)===deviceKinds[1]).length;
+ const hs=list.length-gv;
+ if(gv>1||hs>48)return showToast('Kiểm tra loại máy trong danh mục hiện có.');
+ const added=[],used=new Set(rd.m01.map(x=>x.code.toUpperCase()));
+ function add(base,name,kind){
+ let code=room+'-'+base,i=1;
+ while(used.has(code.toUpperCase()))code=room+'-'+base+'-'+(++i);
+ used.add(code.toUpperCase());
+ added.push({id:crypto.randomUUID(),code,name,kind,spec:'',serial:'',status:'Chưa kiểm tra'});
+ }
+ if(!gv)add('GV','Máy giáo viên',deviceKinds[1]);
+ for(let n=1;added.length+list.length<49;n++){
+ const suffix=String(n).padStart(2,'0');
+ if(used.has(room+'-M'+suffix))continue;
+ add('M'+suffix,'Máy học sinh '+suffix,deviceKinds[0]);
+ }
+ if(!added.length)return showToast('Đã đủ 1 máy giáo viên và 48 máy học sinh.');
+ if(!confirm('Thêm '+added.length+' máy vào '+room+' và giữ nguyên danh mục cũ? Kiểm tra lại tên và vị trí sau khi thêm.'))return;
+ rd.m01.push(...added);saveState();renderApp();
+}
+let floorState=null;
+async function downloadSummary(){
+ const s=floorState;
+ if(!isAdmin()||!s?.pdf||!agentDir)return;
+ try{
+ const file=await (await agentDir.getFileHandle('TomTat.pdf')).getFile();
+ const j=await agentRead('KetQua.json');
+ if(!isAdmin()||floorState!==s||!j?.pdf||j.batch!==s.batch||j.room!==s.room||j.year!==s.year.replace(/\s/g,''))throw Error('Báo cáo đã thay đổi. Xem thư mục BaoCao.');
+ const url=URL.createObjectURL(file);
+ const a=document.createElement('a');a.href=url;a.download='KiemKe_'+s.room+'_'+s.batch+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }catch(e){showToast(e.message)}
+}
+async function writeAgentFile(name,body){
+ const f=await agentDir.getFileHandle(name,{create:true});
+ const writer=await f.createWritable();
+ await writer.write(JSON.stringify(body));await writer.close();
+}
+async function control310(action){
+ const t=job,s=floorState?.run;
+ if(!t||!agentValid(t)||!s||s.state!=='running'||s.batch!==t.batch)return;
+ const affected=[...(s.missing||[]),...Object.keys(s.issues||{})];
+ if(action==='close'&&(!s.canClose||!confirm('Chốt thiếu '+affected.length+' máy? Chỉ lưu '+s.valid+'/'+s.total+' cấu hình hợp lệ. Máy chưa đủ dữ liệu giữ mốc cũ.\n'+affected.join(', '))))return;
+ try{
+ await writeAgentFile('DieuKhien.json',{action,batch:t.batch,revision:s.revision,id:crypto.randomUUID()});
+ agentStatus(action==='retry'?'Chờ Agent đổi mã. Khi thấy “Quét lại”, bấm Launch trên nhóm máy lỗi.':'Đã yêu cầu chốt. Nếu danh sách đổi, cần xác nhận lại.');
+ }catch(e){showToast(e.message)}
+}
+function meter310(s){
+ if(!s?.total)return '';
+ const n=Number(s.valid),total=Number(s.total);
+ const running=s.state==='running'&&job?.batch===s.batch;
+ return '<div style="margin:5px 0 12px"><progress style="width:100%;accent-color:#0f9e85" max="'+total+'" value="'+n+'"></progress><b>'+n+'/'+total+' đủ cấu hình</b> '+
+ (running?' · Còn '+Number(s.seconds)+' giây '+(s.retry?' · Quét lại qua Quick Launch ':'')+
+ (n<total&&s.seconds>8?'<button class="btn btn-sm" onclick="control310(&quot;retry&quot;)">Quét lại máy lỗi hoặc vắng</button> ':'')+
+ (n<total&&s.canClose?'<button class="btn btn-sm" onclick="control310(&quot;close&quot;)">Chốt thiếu…</button>':''):'')+
+ (s.duplicates?.length?' · Tệp trùng: '+esc(s.duplicates.join(', ')):'')+'</div>';
+}
+
+function floorHTML(){
+ const room=uiState.roomId,items=computers(getRoomData());
+ const state=floorState?.room===room&&floorState.year===appState.activeYear?floorState:null;
+ if(!state)return '';
+ const tiles=items.map(d=>{
+ const k=d.code;
+ const [bg,fg,name]=state.changed.has(k)?['#ffe7bd','#824200','Thay đổi']:state.missing.has(k)?(state.done?['#ffe4df','#97291d','Vắng']:['#edf3fa','#294862','Chờ']):state.incomplete.has(k)?['#fff3cd','#704700','Thiếu dữ liệu']:['#d5f5e6','#075838','Đã nhận'];
+ return '<div style="background:'+bg+';color:'+fg+';padding:7px;border-radius:6px;overflow-wrap:anywhere;text-align:center"><b>'+esc(k)+'</b><br><small>'+(deviceKind(d)===deviceKinds[1]?'GV · ':'')+esc(state.run?.issues?.[k]||name)+'</small></div>';
+ });
+ return meter310(state.run)+(state?.pdf?'<button class="btn btn-sm" style="margin-bottom:8px" onclick="downloadSummary()">Tải PDF đợt này</button>':'')+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(103px,1fr));gap:5px">'+tiles.join('')+'</div>';
+}
+function setFloor(t,s,j){
+ const missing=new Set(s.missing||[]),ok=new Set((j?.rows||[]).map(x=>x.code));
+ const list=computers(t.rd);
+ floorState={run:s,batch:t.batch,pdf:j?.pdf===true,room:t.room,year:t.label,done:!!j||s.state==="error",missing,changed:new Set(),incomplete:new Set(j?list.filter(x=>!ok.has(x.code)&&!missing.has(x.code)).map(x=>x.code):Object.keys(s.issues||{}))};
+ const el=document.getElementById('floor290');if(el)el.innerHTML=floorHTML();
+}
+async function rememberDir(value){
+ if(!window.indexedDB)return;
+ try{
+ const db=await new Promise((resolve,reject)=>{
+ const open=indexedDB.open('htb-inventory-290',1);
+ open.onupgradeneeded=()=>open.result.createObjectStore('prefs');
+ open.onsuccess=()=>resolve(open.result);open.onerror=reject;
+ });
+ try{return await new Promise((resolve,reject)=>{
+ const store=db.transaction('prefs',value===undefined?'readonly':'readwrite').objectStore('prefs');
+ const req=value===undefined?store.get('dir'):value?store.put(value,'dir'):store.delete('dir');
+ req.onsuccess=()=>resolve(req.result);req.onerror=reject;
+ });}finally{db.close()}
+ }catch{}
+}
+
+function pcList(){
+ if(duplicateYear330())return showToast('Trùng năm học. Kiểm tra hồ sơ trước khi xuất.');
+ if(!isAdmin())return;
+ const codes=computers(getRoomData()).map(d=>d.code);
+ if(!codes.length)return showToast('Thêm máy vào Mẫu 01 trước.');
+ const url=URL.createObjectURL(new Blob([JSON.stringify({room:uiState.roomId,year:appState.activeYear.replace(/\s/g,''),codes,teachers:computers(getRoomData()).filter(x=>deviceKind(x)===deviceKinds[1]).map(x=>x.code)})],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='DanhMuc.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+let agentDir=null,job=null,agentText='';
+function agentStatus(msg){
+ agentText=msg;
+ const el=document.getElementById('agentText');
+ if(el)el.textContent=msg;
+}
+function agentValid(t){
+ return job===t&&currentUser===t.user&&isAdmin()&&uiState.tab==='m01'&&uiState.roomId===t.room&&appState.activeYear===t.label&&revision===t.rev&&getRoomData()===t.rd&&!dirty&&!writing&&!blocked;
+}
+async function agentRead(name){
+ try{
+ const file=await (await agentDir.getFileHandle(name)).getFile();
+ if(file.size>2000000)throw Error('Tệp quá lớn');
+ return JSON.parse(await file.text());
+ }catch(e){if(e.name==='NotFoundError')return null;throw e}
+}
+async function reuseAgentDir(dir){
+ if(!dir||dir.name!=='HTB_Agent')return false;
+ const opts={mode:'readwrite'};
+ try{
+ let access=await dir.queryPermission(opts);
+ if(access==='prompt'&&typeof dir.requestPermission==='function')access=await dir.requestPermission(opts);
+ return access==='granted';
+ }catch{return false}
+}
+async function inventoryNow(){
+ if(duplicateYear330())return showToast('Có hai hồ sơ cùng năm. Đối chiếu dữ liệu trước khi kiểm kê.');
+ if(!isAdmin()||job)return;
+ if(dirty||writing||blocked)return showToast('Lưu xong trước khi kiểm kê.');
+ const codes=computers(getRoomData()).map(x=>x.code);
+ if(!codes.length)return showToast('Chưa có danh mục máy.');
+ if(computers(getRoomData()).filter(x=>deviceKind(x)===deviceKinds[1]).length!==1||codes.length<2)return showToast('Cần 1 máy GV và ít nhất 1 máy HS.');
+ const t=job={room:uiState.roomId,label:appState.activeYear,user:currentUser,rev:revision,rd:getRoomData(),batch:crypto.randomUUID().replaceAll('-','').slice(0,12)};
+ const year=t.label.replace(/\s/g,'');
+ try{
+ if(pcLink)pcDisconnect();
+ if(!window.showDirectoryPicker)throw Error('Dùng Chrome hoặc Edge trên máy giáo viên, mở trang HTTPS.');
+ if(!agentDir)agentDir=await rememberDir();
+ if(!await reuseAgentDir(agentDir)){
+ agentDir=null;
+ if(!agentValid(t))return;
+ if(window.navigator?.userActivation?.isActive===false){
+ await rememberDir(null);
+ throw Error('Chưa được cấp quyền. Bấm Kiểm kê ngay lần nữa để chọn thư mục HTB_Agent.');
+ }
+ const dir=await window.showDirectoryPicker({id:'htbAgent',mode:'readwrite'});
+ if(dir.name!=='HTB_Agent')throw Error('Chọn đúng thư mục Windows/HTB_Agent');
+ agentDir=dir;await rememberDir(dir);
+ }
+ if(!agentValid(t))return;
+ const f=await agentDir.getFileHandle('YeuCau.json',{create:true});
+ const w=await f.createWritable();
+ await w.write(JSON.stringify({room:t.room,year,batch:t.batch,codes,equipment:computers(t.rd).map(({code,name,status})=>({code,name,status})),maintenance:(t.rd.m05||[]).map(({code,date,device,status,doneDate})=>({code,date,device,status,doneDate})),teachers:computers(t.rd).filter(d=>deviceKind(d)===deviceKinds[1]).map(d=>d.code),created:Date.now()}));await w.close();
+ setFloor(t,{missing:codes});
+ agentStatus('Chờ Agent tạo đợt '+t.room+' • Khi có tín hiệu, mở Quick Launch trên máy GV.');
+ const end=Date.now()+240000;
+ while(agentValid(t)&&Date.now()<end){
+ await new Promise(done=>setTimeout(done,2000));
+ if(!agentValid(t))break;
+ const s=await agentRead('TrangThai.json');
+ if(!agentValid(t))break;
+ if(!s||s.batch!==t.batch)continue;
+ setFloor(t,s);
+ if(s.state==='error')throw Error(s.message);
+ agentStatus(t.room+' • '+s.message+(s.missing?.length?' • Chưa nhận '+s.missing.join(', '):''));
+ if(s.state==='done'){
+ const j=await agentRead('KetQua.json');
+ if(!agentValid(t)||j?.batch!==t.batch)throw Error('Đợt đã đổi. Duyệt bản chốt thủ công.');
+ setFloor(t,s,j);
+ const raw=JSON.stringify(j);
+ await pcImport({size:raw.length,text:async()=>raw},null,t);
+ return;
+ }
+ }
+ throw Error('Đã dừng nhận hoặc quá hạn. Kiểm tra Agent và thư mục báo cáo.');
+ }catch(e){
+ if(job===t&&['NotFoundError','NotAllowedError','SecurityError'].includes(e.name)){
+ agentDir=null;await rememberDir(null);agentStatus('Không truy cập được thư mục. Bấm Kiểm kê ngay để chọn lại HTB_Agent.');
+ }else if(job===t)agentStatus(e.name==='AbortError'?'Đã hủy':e.message)
+ }
+ finally{if(job===t){job=null;const el=document.getElementById('floor290');if(el)el.innerHTML=floorHTML()}}
+}
+
+let pcLink=null;
+function pcDisconnect(){
+ if(pcLink)clearInterval(pcLink.timer);
+ pcLink=null;
+ const b=document.getElementById('pcConnect');
+ if(b)b.textContent='Nhận bản chốt cũ';
+}
+function pcActive(l){
+ return pcLink===l&&isAdmin()&&uiState.tab==='m01'&&uiState.roomId===l.room&&appState.activeYear===l.year&&l.user===currentUser;
+}
+async function pcPoll(l,manual=false){
+ if(!pcActive(l)){if(pcLink===l)pcDisconnect();return}
+ if(l.busy||dirty||writing||blocked||document.querySelector('dialog[open]'))return;
+ l.busy=true;
+ try{
+ const name=l.room+'_'+l.year.replace(/\s/g,'')+'.json';
+ const f=await (await l.dir.getFileHandle(name)).getFile();
+ if(!pcActive(l)||f.size>2000000){if(f.size>2000000)throw Error('Tệp quá lớn');return}
+ const raw=await f.text(),j=JSON.parse(raw);
+ if(!pcActive(l)||dirty||writing||blocked)return;
+ if(!/^[a-f0-9]{12}$/.test(j.batch)||j.room!==l.room||j.year!==l.year.replace(/\s/g,''))throw Error('Sai đợt, phòng hoặc năm.');
+ if(!Number.isFinite(Date.parse(j.closedAt)))throw Error('Thiếu ngày chốt');
+ if(!manual&&l.seen===j.batch)return;
+ l.seen=j.batch;
+ if(!manual&&Date.parse(j.closedAt)<l.start-1500){
+ showToast('Đang chờ đợt mới. Chọn Bản gần nhất để xem đợt trước.');return;
+ }
+ await pcImport({size:f.size,text:async()=>raw},l);
+ }catch(e){
+ if(!pcActive(l))return;
+ if(e.name==='NotFoundError'){if(manual)showToast('Chưa có bản chốt cho phòng và năm này.');return}
+ pcDisconnect();showToast('Đã dừng nhận • '+e.message);
+ }finally{l.busy=false}
+}
+async function pcConnectFolder(){
+ if(pcLink){pcDisconnect();renderApp();return}
+ if(!isAdmin())return;
+ if(!window.showDirectoryPicker)return showToast('Dùng Edge/Chrome trên máy giáo viên hoặc Nhập kiểm kê.');
+ const l={room:uiState.roomId,year:appState.activeYear,user:currentUser,start:Date.now()};
+ try{
+ l.dir=await window.showDirectoryPicker({id:'htbInventory',mode:'read'});
+ if(l.dir.name.toLowerCase()!=='dongboweb')throw Error('Hãy chọn đúng thư mục Windows/DongBoWeb.');
+ pcLink=l;
+ if(!pcActive(l))return pcDisconnect();
+ l.timer=setInterval(()=>pcPoll(l),3000);
+ renderApp();await pcPoll(l);
+ }catch(e){pcDisconnect();if(e.name!=='AbortError')showToast(e.message)}
+}
+function partRows(j){
+ const output=[];
+ for(const x of j.rows){
+  for(const [key,p] of Object.entries(x.review||{})){
+   output.push({code:x.code,key,label:p.label,old:p.old,value:p.value,time:p.time});
+  }
+ }
+ return output;
+}
+async function requestReview(j,items){
+ const id=crypto.randomUUID();
+ await writeAgentFile('PheDuyet.json',{id,sent:Date.now(),room:j.room,year:j.year,batch:j.batch,epoch:j.epoch,user:currentUser.username||currentUser.fullName,items});
+ for(let i=0;i<20;i++){
+  await new Promise(ok=>setTimeout(ok,600));
+  const result=await agentRead('TraLoi.json');
+  if(result?.id===id){
+   if(!result.ok)throw Error(result.message);
+   return result.message;
+  }
+ }
+ throw Error('Chưa nhận xác nhận của Agent. Kiểm tra nhật ký trước khi thử lại.');
+}
+async function reviewParts(j,t){
+ const entries=partRows(j);
+ if(!entries.length)return [];
+ const d=document.createElement('dialog');
+ d.style.cssText='width:95%;max-width:1130px;padding:22px;border:0;border-radius:12px;color:#143759';
+ d.innerHTML='<h2>Duyệt linh kiện • '+esc(j.room)+' • '+esc(j.batch)+'</h2><p>Chỉ duyệt giá trị đọc được trong đợt này. Từ chối hoặc yêu cầu quét lại giữ nguyên mốc cũ. Mẫu 01 được lưu riêng sau bước này.</p><div style="max-height:54vh;overflow:auto"><table><thead><tr><th>Máy</th><th>Linh kiện</th><th>Đã duyệt</th><th>Vừa đọc</th><th>Thời gian</th><th>Quyết định</th><th>Ghi chú</th></tr></thead><tbody>'+
+ entries.map(e=>'<tr><td>'+esc(e.code)+'</td><td>'+esc(e.label)+'</td><td>'+esc(e.old)+'</td><td>'+esc(e.value||'Không đọc được')+'</td><td>'+esc(e.time)+'</td><td><select><option value="">Để sau</option>'+(e.value?'<option value="approve">Duyệt</option><option value="reject">Từ chối</option><option value="recheck">Quét lại</option>':'')+'</select></td><td><input maxlength="300" placeholder="Lý do / số phiếu"></td></tr>').join('')+
+ '</tbody></table></div><p role="status"></p><button class="btn btn-success">Lưu quyết định</button> <button class="btn">Để sau</button>';
+ document.body.append(d);
+ return new Promise(resolve=>{
+ let result=[],busy=false;
+ d.onclose=()=>{d.remove();resolve(result)};
+ d.oncancel=e=>{if(busy)e.preventDefault()};
+ d.lastElementChild.onclick=()=>{if(!busy)d.close()};
+ d.querySelector('button').onclick=async()=>{
+ if(busy)return;
+ if(!agentValid(t)){d.close();return}
+ const items=entries.map((e,i)=>({...e,action:d.querySelectorAll('select')[i].value,note:d.querySelectorAll('input')[i].value})).filter(x=>x.value&&x.action);
+ if(!items.length){d.close();return}
+ const label=d.querySelector('[role=status]');busy=true;label.textContent='Đang chờ Agent xác nhận…';
+ try{
+ const warning=await requestReview(j,items);
+ result=items.filter(x=>x.action==='approve');
+ if(warning)alert(warning);
+ d.close();
+ }catch(e){label.textContent=e.message}
+ finally{busy=false}
+ };
+ d.showModal();
+ });
+}
+async function checkAgent320(){
+ if(!isAdmin()||job)return;
+ try{
+ if(!agentDir)agentDir=await rememberDir();
+ if(!await reuseAgentDir(agentDir)){
+ const dir=await window.showDirectoryPicker({id:'htbAgent',mode:'readwrite'});
+ if(dir.name!=='HTB_Agent')throw Error('Chọn thư mục HTB_Agent');
+ agentDir=dir;await rememberDir(dir);
+ }
+ const x=await agentRead('SanSang.json');
+ if(x&&x.version!=='3.3.0')throw Error('Cần nâng cấp Agent lên 3.3.0.');
+ if(!x||Math.abs(Date.now()-x.at)>20000)throw Error('Agent chưa sẵn sàng hoặc đã dừng.');
+ const codes=computers(getRoomData()).map(d=>d.code).sort();
+ if(x.room!==uiState.roomId||x.year!==appState.activeYear.replace(/\s/g,'')||JSON.stringify(codes)!==JSON.stringify(x.codes))throw Error('Sai phòng, năm hoặc danh mục.');
+ agentStatus('Agent '+x.version+' • '+codes.length+' máy • Còn '+x.free+' GB • '+(x.errors.join(' • ')||'Thư mục cục bộ sẵn sàng')+' • Kiểm tra quyền SMB từ máy HS riêng.');
+ }catch(e){agentStatus(e.message)}
+}
+
+async function pcImport(file,link=null,t=null){
+ if(duplicateYear330())return showToast('Trùng năm học. Cần đối chiếu hồ sơ trước khi nhập.');
+ if(!file||!isAdmin())return;
+ try{
+ if(file.size>2000000)throw Error('Tệp quá lớn');
+ const j=JSON.parse(await file.text());
+ if(link&&!pcActive(link))return;
+ if(t&&(!agentValid(t)||j.batch!==t.batch))throw Error('Phiên đã đổi. Duyệt lại bản chốt.');
+ const room=uiState.roomId,year=appState.activeYear,rd=getRoomData();let rev=revision;
+ if(!isAdmin()||uiState.tab!=='m01'||dirty||writing||blocked)throw Error('Hãy lưu xong và mở lại Mẫu 01.');
+ if(j.room!==room||j.year!==year.replace(/\s/g,'')||!Array.isArray(j.rows)||!j.rows.length||j.rows.length>500)throw Error('Sai phòng, năm hoặc không có cấu hình đủ dữ liệu.');
+ const machines=computers(rd),seen=new Set(),hosts=new Set(),changes=[];
+ const skipped=[];
+ for(const [idx,x] of j.rows.entries()){
+ const bad=why=>{throw Error('Dòng '+(idx+1)+' • '+String(x?.code??'?').slice(0,80)+' • '+why+'. Chưa nhập dòng nào.')};
+ if(typeof x?.code!=='string')bad('Thiếu mã máy');
+ const d=machines.find(v=>v.code===x.code);
+ if(!d||seen.has(x.code))bad('Mã không thuộc danh mục hoặc trùng');
+ if(typeof x.host!=='string'||!/^[A-Z0-9_-]{1,63}$/.test(x.host)||hosts.has(x.host))bad('Tên Windows sai hoặc trùng');
+ if(typeof x.spec!=='string'||!x.spec.trim()||x.spec.length>1000||/^[=+@-]/.test(x.spec.trim())||/[\u0000-\u001f]/.test(x.spec))bad('Cấu hình không hợp lệ');
+ if(typeof x.serial!=='string')bad('Serial sai kiểu dữ liệu');
+ if(x.serial.length>150||/[\u0000-\u001f]/.test(x.serial)||/^[=+@-]|default|o\.?e\.?m|unknown|^0+$|system serial|^none$|^n\/?a$|^not specified$|^null$|^not available$|^[^a-z0-9]+$/i.test(x.serial.trim()))x.serial='';
+ x.serial=x.serial.trim();
+ if(!x.serial)skipped.push(x.code);
+ seen.add(x.code);hosts.add(x.host);
+ const serial=x.serial||d.serial||'';
+ const parts=Array.isArray(x.parts)?x.parts.join(', '):'';
+ if(x.spec!==d.spec||serial!==(d.serial||'')||parts)changes.push({d,x,serial,parts});
+ }
+ if(t){
+ const safe=changes.filter(({d,x,serial,parts})=>!parts&&(!d.spec||d.spec===x.spec)&&(!d.serial||d.serial===serial));
+ if(safe.length){
+ for(const {d,x,serial} of safe){d.spec=x.spec;d.serial=serial}
+ saveState();
+ if(!await flush())throw Error('Chưa lưu D1. Giữ tab và xử lý lỗi đồng bộ.');
+ rev=revision;t.rev=rev;
+ if(!agentValid(t))return;
+ renderApp();
+ for(const item of safe)changes.splice(changes.indexOf(item),1);
+ }
+ if(floorState){
+ floorState.changed=new Set(changes.map(x=>x.d.code));
+ const el=document.getElementById('floor290');if(el)el.innerHTML=floorHTML();
+ }
+ agentStatus(agentText+' • Tự lưu '+safe.length+' • Cần duyệt '+changes.length);
+ if(!changes.length)return;
+ }
+ if(j.epoch&&changes.some(c=>c.parts)){
+ const approved=t?await reviewParts(j,t):[];
+ if(t&&!agentValid(t))return;
+ const held=[];
+ for(let i=changes.length-1;i>=0;i--){
+ const c=changes[i];
+ if(!c.parts)continue;
+ const keys=Object.keys(c.x.review||{});
+ const rest=keys.filter(k=>!approved.some(r=>r.code===c.d.code&&r.key===k));
+ if(!keys.length||rest.length){
+ held.push(c.d.code);changes.splice(i,1);
+ }else if(c.x.spec===c.d.spec&&c.serial===(c.d.serial||'')){
+ changes.splice(i,1);floorState?.changed.delete(c.d.code);
+ }
+ }
+ if(t){
+ agentStatus('Đã duyệt '+approved.length+' linh kiện • Còn '+held.length+' máy chờ xử lý');
+ renderApp();
+ }else if(held.length)showToast('Cần duyệt linh kiện từ đợt trực tiếp trước khi cập nhật.');
+ if(!changes.length)return;
+ }
+ if(!changes.length)return showToast('Cấu hình đã khớp.');
+ const modal=document.createElement('dialog');modal.style.cssText='max-width:960px;width:94%;border:0;border-radius:14px;padding:24px;color:#13375b';
+ modal.innerHTML='<h2>Duyệt kiểm kê • '+esc(room)+' • '+esc(year)+'</h2><p>'+(link?'Chốt lúc '+esc(new Date(j.closedAt).toLocaleString('vi-VN'))+' • ':'')+changes.length+' máy thay đổi trên '+machines.length+' máy. '+(skipped.length?'Giữ serial hiện có cho '+esc(skipped.join(', '))+'. ':'')+'Bỏ qua '+(machines.length-seen.size)+' máy thiếu dữ liệu. Chọn từng dòng đổi serial sau khi kiểm tra.</p><div style="max-height:53vh;overflow:auto"><table style="white-space:normal"><thead><tr><th>Chọn</th><th>Máy</th><th>Hiện tại</th><th>Đề nghị</th></tr></thead><tbody>'+changes.map(({d,x,serial})=>{
+ const conflict=t||x.parts?.length||(d.serial&&serial!==d.serial);
+ return '<tr><td><input type="checkbox" '+(conflict?'':'checked')+'></td><td>'+esc(d.code)+'<br>'+esc(x.host)+'<br>'+esc(Array.isArray(x.parts)?x.parts.join(', '):'')+'</td><td style="white-space:normal">'+esc(d.spec)+'<br>'+esc(d.serial)+'</td><td style="white-space:normal">'+esc(x.spec)+'<br><b style="color:'+(conflict?'#b43c16':'#146a60')+'">'+esc(serial)+'</b></td></tr>';
+ }).join('')+'</tbody></table></div><br><button class="btn btn-success">Cập nhật Mẫu 01 và lưu D1</button> <button class="btn">Hủy</button>';
+ document.body.append(modal);modal.onclose=()=>modal.remove();modal.lastElementChild.onclick=()=>modal.close();
+ modal.querySelector('button').onclick=async()=>{
+ const selected=changes.filter((_,i)=>modal.querySelectorAll('input')[i].checked);
+ if(!selected.length)return alert('Chưa chọn máy');
+ modal.close();
+ if(!isAdmin()||dirty||writing||blocked||room!==uiState.roomId||year!==appState.activeYear||rev!==revision||rd!==getRoomData())return showToast('Dữ liệu đã đổi. Nhập lại tệp.');
+ for(const {d,x,serial} of selected){d.spec=x.spec;d.serial=serial;}
+ saveState();renderApp();
+ if(await flush()){
+ if(t&&floorState?.batch===j.batch){
+ for(const o of selected)floorState.changed.delete(o.d.code);
+ agentStatus('Đã duyệt '+selected.length+' máy • Còn '+floorState.changed.size+' máy cần duyệt');
+ renderApp();
+ }
+ showToast('Đã lưu '+selected.length+' máy lên D1');
+ }
+ else showToast('Chưa lưu D1. Giữ tab và kiểm tra trạng thái đồng bộ.');
+ };
+ modal.showModal();
+ }catch(e){if(t)agentStatus(e.message);showToast(e.message)}
+}
+
 function renderM01() {
   const rd = getRoomData();
   const readonly = !isAdmin();
@@ -1624,21 +2239,29 @@ function renderM01() {
       <div class="card-header">
         <h2>MẪU 01 · DANH MỤC MÁY TÍNH VÀ THIẾT BỊ (${getRoomName(uiState.roomId)})</h2>
         ${!readonly ? `
-          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm" onclick="init45Machines()">⚡ Khởi tạo nhanh 45 máy</button>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;width:100%">
+            <button class="btn btn-sm btn-success" onclick="inventoryNow()">1 · Kiểm kê ngay</button><button class="btn btn-sm" onclick="checkAgent320()">Kiểm tra Agent</button><span style="align-self:center">2 · NetSupport School → nhóm HS → Quick Launch → HTB → Launch</span>
+            <span id="agentText" role="status" style="flex-basis:100%;overflow-wrap:anywhere">${esc(agentText)}</span>
+            <div id="floor290" style="flex-basis:100%;font-size:13px">${floorHTML()}</div>
+            <button id="pcConnect" class="btn btn-sm btn-success" onclick="pcConnectFolder()">${pcLink?'Đang nhận • Dừng':'Nhận bản chốt cũ'}</button>
+            ${pcLink?'<button class="btn btn-sm" onclick="pcPoll(pcLink,true)">Bản gần nhất</button>':''}
+            <button class="btn btn-sm" onclick="pcList()">↓ Danh mục cho Windows</button>
+            <label class="btn btn-sm btn-success">↑ Nhập kiểm kê<input hidden type="file" accept=".json" onchange="pcImport(this.files[0]);this.value=''"></label>
+            <button class="btn btn-sm" onclick="fillRoom49()">Bổ sung đủ 1 GV + 48 HS</button>
             <button class="btn btn-sm btn-success" onclick="addM01Row()">+ Thêm thiết bị</button>
           </div>
         ` : ''}
       </div>
       <div class="card-body">
-        ${printHeaderHTML('MẪU 01', 'DANH MỤC MÁY TÍNH VÀ THIẾT BỊ')}
+        ${isAdmin()&&rd.retiredDevices?.length?`<details class="no-print"><summary>Máy đã đưa khỏi danh mục (${rd.retiredDevices.length})</summary>${rd.retiredDevices.map(v=>'<p>'+[v.date,v.device.code,v.device.name,v.device.serial,v.device.spec,v.check?.note].filter(Boolean).map(esc).join(' • ')+'</p>').join('')}</details>`:''}
+        ${printHeaderHTML('MẪU 01', 'DANH MỤC MÁY TÍNH VÀ THIẾT BỊ')}<p class="no-print weekInfo">${deviceKinds.map(k=>esc(k)+': <b>'+rd.m01.filter(d=>deviceKind(d)===k).length+'</b>').join(' · ')} · Hãy phân loại thiết bị dùng chung để loại khỏi số máy tính.</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
                 <th style="width:45px;">STT</th>
                 <th style="width:120px;">Mã máy / thiết bị</th>
-                <th>Tên thiết bị / vị trí</th>
+                <th>Tên thiết bị / vị trí</th><th style="width:160px">Loại thiết bị</th>
                 <th>Cấu hình hoặc thông số</th>
                 <th style="width:150px;">Mã tài sản / serial</th>
                 <th style="width:125px;">Tình trạng</th>
@@ -1651,6 +2274,7 @@ function renderM01() {
                   <td>${idx + 1}</td>
                   <td><input type="text" value="${esc(row.code)}" ${readonly?'disabled':''} onchange="updateM01(${idx},'code',this.value)" /></td>
                   <td><input type="text" value="${esc(row.name)}" ${readonly?'disabled':''} onchange="updateM01(${idx},'name',this.value)" /></td>
+                  <td><select ${readonly?'disabled':''} onchange="updateM01(${idx},'kind',this.value)">${deviceKinds.map(k=>'<option '+(deviceKind(row)===k?'selected':'')+'>'+k+'</option>').join('')}</select></td>
                   <td><input type="text" value="${esc(row.spec)}" ${readonly?'disabled':''} onchange="updateM01(${idx},'spec',this.value)" /></td>
                   <td><input type="text" value="${esc(row.serial)}" ${readonly?'disabled':''} onchange="updateM01(${idx},'serial',this.value)" /></td>
                   <td>
@@ -1680,9 +2304,9 @@ function renderM01() {
 function updateM01(idx, field, val) {
   const rd=getRoomData();if(field==='code'){
  val=val.trim();if(!val||['__proto__','constructor','prototype'].includes(val.toLowerCase())||rd.m01.some((d,i)=>i!==idx&&d.code.toUpperCase()===val.toUpperCase())){renderApp();return showToast('Mã thiết bị không hợp lệ hoặc đã tồn tại.');}
- const old=rd.m01[idx].code;if(rd.m02aRows[old]){rd.m02aRows[val]=rd.m02aRows[old];delete rd.m02aRows[old];}
+ const old=rd.m01[idx].code;if(old!==val&&rd.m02aRows[val]){showToast('Mã này còn kết quả cũ. Cần đối chiếu trước khi đổi.');renderApp();return}if(rd.m02aRows[old]){rd.m02aRows[val]=rd.m02aRows[old];delete rd.m02aRows[old];}
  }rd.m01[idx][field] = val;
-  saveState();
+  saveState();if(field==='kind')renderApp();
 }
 function addM01Row() {
   const rd = getRoomData();
@@ -1699,16 +2323,15 @@ function addM01Row() {
   renderApp();
 }
 function delM01(idx) {
-  getRoomData().m01.splice(idx, 1);
+  const rd=getRoomData(),d=rd.m01[idx];
+  if(!d||!isAdmin()||!confirm('Lưu hồ sơ cũ và xóa '+d.code+' khỏi danh mục hiện tại?'))return;
+  (rd.retiredDevices??=[]).push({date:todayISO(),device:d,check:rd.m02aRows[d.code]||null});
+  delete rd.m02aRows[d.code];
+  rd.m01.splice(idx,1);
   saveState('Đã xóa dòng');
   renderApp();
 }
-function init45Machines() {
-  if (!confirm(`Khởi tạo 45 máy chuẩn cho ${getRoomName(uiState.roomId)}? Danh sách hiện tại của phòng này sẽ được thay thế.`)) return;
-  getRoomData().m01 = createSampleDevices(uiState.roomId, 45);
-  saveState('Đã khởi tạo 45 máy tính chuẩn!');
-  renderApp();
-}
+
 
 /* =========================================================
    RENDER: MẪU 02 - PHẦN MỀM & CẤU HÌNH
@@ -1774,12 +2397,12 @@ function renderM02A() {
   const cols = ['boot', 'screen', 'keyboard', 'mouse', 'net', 'soft'];
   let checked = 0, passed = 0, failed = 0;
 
-  const rowsHTML = (rd.m01 || []).map((dev, idx) => {
+  const rowsHTML = computers(rd).map((dev, idx) => {
     const rec = rd.m02aRows[dev.code] || { boot: '', screen: '', keyboard: '', mouse: '', net: '', soft: '', note: '' };
     const vals = cols.map(c => rec[c] || '');
-    const hasAny = vals.some(v => v !== '');
+    
     const hasK = vals.some(v => v === 'K');
-    if (hasAny) {
+    if (hasK || (vals.every(Boolean)&&vals.includes('Đ'))) {
       checked++;
       if (hasK) failed++; else passed++;
     }
@@ -1797,13 +2420,13 @@ function renderM02A() {
     `;
   }).join('');
 
-  const unchecked = (rd.m01 || []).length - checked;
+  const unchecked = computers(rd).length - checked;
 
   return `
     <div class="card">
       <div class="card-header">
         <h2>MẪU 02A · BẢNG KIỂM TRA CHI TIẾT TỪNG MÁY TÍNH (${getRoomName(uiState.roomId)})</h2>
-        <button class="btn btn-sm btn-success no-print" onclick="markAllM02APass()">✓ Đánh dấu tất cả Đạt (Đ)</button>
+        <button class="btn btn-sm btn-success no-print" onclick="markAllM02APass()">✓ Điền Đ vào ô trống</button>
       </div>
       <div class="card-body">
         ${printHeaderHTML('MẪU 02A', 'BẢNG KIỂM TRA CHI TIẾT TỪNG MÁY TÍNH')}
@@ -1819,11 +2442,11 @@ function renderM02A() {
           <div class="form-group">
             <label>Thống kê nhanh</label>
             <div style="padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:12.5px;">
-              Đã KT: <b>${checked}</b> · Đạt: <b style="color:#15803d;">${passed}</b> · Lỗi: <b style="color:#b91c1c;">${failed}</b> · Chưa KT: <b>${unchecked}</b>
+              Đã KT: <b>${checked}</b> · Đạt: <b style="color:#15803d;">${passed}</b> · Lỗi: <b style="color:#b91c1c;">${failed}</b> · Chưa hoàn tất: <b>${unchecked}</b>
             </div>
           </div>
         </div>
-        <p style="font-size:12px;color:#475569;margin:0 0 8px;">Nhấn vào từng ô để chuyển nhanh: <b>— → Đ (Đạt) → K (Không đạt) → KAD (Không áp dụng)</b>.</p>
+        <p style="font-size:12px;color:#475569;margin:0 0 8px;">Quy ước: <b>— (Chưa kiểm tra) · Đ (Đạt) · K (Không đạt) · KAD (Không áp dụng)</b>.</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -1862,12 +2485,13 @@ function setM02ANote(code, val) {
   saveState();
 }
 function markAllM02APass() {
+  if(!confirm('Xác nhận đã kiểm tra và điền Đạt vào các ô còn trống? Kết quả cũ được giữ nguyên.'))return;
   const rd = getRoomData();
-  (rd.m01 || []).forEach(dev => {
-    const oldNote = rd.m02aRows[dev.code]?.note || '';
-    rd.m02aRows[dev.code] = { boot:'Đ', screen:'Đ', keyboard:'Đ', mouse:'Đ', net:'Đ', soft:'Đ', note: oldNote };
+  computers(rd).forEach(dev => {
+    const rec=rd.m02aRows[dev.code]??={note:''};
+    for(const k of ['boot','screen','keyboard','mouse','net','soft'])if(!rec[k])rec[k]='Đ';
   });
-  saveState('Đã đánh dấu toàn bộ máy Đạt (Đ)');
+  saveState();
   renderApp();
 }
 
@@ -1956,7 +2580,7 @@ function toggleM03(idx, day) {
 }
 function markWeekAllPass() {
   const wk = getWeekRecord();
-  wk.rows.forEach(r => { ['T2','T3','T4','T5','T6'].forEach(d => { r.days[d] = 'Đ'; }); });
+  wk.rows.forEach(r => { ['T2','T3','T4','T5','T6'].forEach(d => { if(!r.days[d])r.days[d] = 'Đ'; }); });
   saveState('Đã điền Đạt (Đ) từ Thứ 2 đến Thứ 6');
   renderApp();
 }
@@ -1990,7 +2614,7 @@ function renderM04() {
           <select style="padding:5px 8px;border-radius:6px;border:none;font-weight:700;" onchange="uiState.m04Month=Number(this.value); renderApp();">
             ${Array.from({length:10},(_,i)=>i+1).map(m => `<option value="${m}" ${m===uiState.m04Month?'selected':''}>Kỳ kiểm tra thứ ${String(m).padStart(2,'0')}</option>`).join('')}
           </select>
-          <button class="btn btn-sm btn-success" onclick="markM04AllPass()">✓ Tất cả Đạt</button>
+          <button class="btn btn-sm btn-success" onclick="markM04AllPass()">✓ Điền Đ vào ô trống</button>
         </div>
       </div>
       <div class="card-body">
@@ -2059,7 +2683,7 @@ function toggleM04(idx) {
   renderApp();
 }
 function markM04AllPass() {
-  getMonthRecord().rows.forEach(r => r.status = 'Đ');
+  getMonthRecord().rows.forEach(r => {if(!r.status)r.status='Đ'});
   saveState('Đã đánh dấu toàn bộ nội dung Đạt');
   renderApp();
 }
@@ -2068,17 +2692,38 @@ function markM04AllPass() {
    RENDER: MẪU 05 - NHẬT KÝ SỰ CỐ & SỬA CHỮA
    ========================================================= */
 let proposalOnly=false;
+function mismatches330(){
+ const rd=getRoomData(),pairs=[];
+ for(const f of getYearData().faultReports||[]){
+ if(f.roomId!==uiState.roomId)continue;
+ const linked=rd.m05.filter(x=>x.code==='SC-'+f.id);
+ if(linked.length>1)throw Error('Trùng mã SC-'+f.id+'. Cần đối chiếu thủ công.');
+ const next=linked[0]?(linked[0].status==='Đã khắc phục'?'Đã khắc phục':'Đang sửa'):f.status;
+ if(!!f.syncedM05!==!!linked.length||next!==f.status)pairs.push({f,next,linked:!!linked.length});
+ }
+ return pairs;
+}
+function reconcile330(){
+ if(!isAdmin()||dirty||writing||blocked)return showToast('Lưu dữ liệu trước khi đối chiếu.');
+ try{
+ const pairs=mismatches330();
+ if(!pairs.length)return showToast('Các phiếu và Mẫu 05 đã khớp.');
+ if(!confirm('Cập nhật phiếu theo Mẫu 05? Đối chiếu '+pairs.length+' phiếu.\n'+pairs.map(({f,next,linked})=>f.id+' • '+f.status+' → '+(linked?next:'Gỡ liên kết đã mất')).join('\n')))return;
+ for(const {f,next,linked} of pairs){f.syncedM05=linked;f.status=next}
+ saveState();renderApp();
+ }catch(e){showToast(e.message)}
+}
 function renderM05() {
   const rd = getRoomData();
-  const visible=(rd.m05||[]).map((row,idx)=>({row,idx})).filter(x=>!proposalOnly||x.row.status==='Đề xuất thay thế / Thanh lý'||(x.row.parts||'').trim());
+  const visible=(rd.m05||[]).map((row,idx)=>({row,idx})).filter(x=>!proposalOnly||x.row.proposal||x.row.status==='Đề xuất thay thế / Thanh lý'||(x.row.parts||'').trim());
   return `
     <div class="card">
       <div class="card-header">
         <h2>MẪU 05 · NHẬT KÝ SỰ CỐ VÀ SỬA CHỮA (${getRoomName(uiState.roomId)})</h2>
-        <div class="no-print"><button class="btn btn-sm" onclick="proposalOnly=!proposalOnly; renderApp()">${proposalOnly?'Hiện tất cả':'Chỉ đề xuất vật tư / thanh lý'}</button> <button class="btn btn-sm btn-success" onclick="addM05Row()">+ Ghi nhận sự cố</button></div>
+        <div class="no-print"><button class="btn btn-sm" onclick="reconcile330()">Đối chiếu phiếu báo hỏng</button> <button class="btn btn-sm" onclick="proposalOnly=!proposalOnly; renderApp()">${proposalOnly?'Hiện tất cả':'Chỉ đề xuất vật tư / thanh lý'}</button> <button class="btn btn-sm btn-success" onclick="addM05Row()">+ Ghi nhận sự cố</button></div>
       </div>
       <div class="card-body">
-        ${printHeaderHTML('MẪU 05', 'NHẬT KÝ SỰ CỐ VÀ SỬA CHỮA')}
+        ${printHeaderHTML('MẪU 05', 'NHẬT KÝ SỰ CỐ VÀ SỬA CHỮA'+(proposalOnly?' · LỌC ĐỀ XUẤT':''))}
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -2091,20 +2736,20 @@ function renderM05() {
                 <th style="width:125px;">Ngày hoàn tất</th>
                 <th style="width:130px;">Kết quả</th>
                 <th style="min-width:160px;">Linh kiện dự kiến</th><th style="min-width:135px;">Trạng thái duyệt BGH</th><th style="width:110px;">Xác nhận</th>
-                <th class="no-print" style="width:55px;">Xóa</th>
+                <th class="no-print" style="width:145px;">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               ${visible.length === 0 ? `<tr><td colspan="11" style="text-align:center;color:#64748b;padding:18px;">Chưa có sự cố nào được ghi nhận ở phòng này.</td></tr>` : visible.map(({row,idx}) => `
                 <tr>
-                  <td><input type="text" value="${esc(row.code)}" onchange="getRoomData().m05[${idx}].code=this.value; saveState();" /></td>
+                  <td><input type="text" value="${esc(row.code)}" ${linked330(row)?'readonly':''} onchange="renameRepair330(${idx},this.value)" /></td>
                   <td><input type="date" value="${esc(row.date)}" onchange="getRoomData().m05[${idx}].date=this.value; saveState();" /></td>
                   <td><input type="text" value="${esc(row.device)}" onchange="getRoomData().m05[${idx}].device=this.value; saveState();" /></td>
                   <td><input type="text" value="${esc(row.desc)}" onchange="getRoomData().m05[${idx}].desc=this.value; saveState();" /></td>
                   <td><input type="text" value="${esc(row.action)}" onchange="getRoomData().m05[${idx}].action=this.value; saveState();" /></td>
                   <td><input type="date" value="${esc(row.doneDate)}" onchange="getRoomData().m05[${idx}].doneDate=this.value; saveState();" /></td>
                   <td>
-                    <select onchange="getRoomData().m05[${idx}].status=this.value; saveState();">
+                    <select onchange="setRepair330(${idx},this.value)">
                       <option value="Đang xử lý" ${row.status==='Đang xử lý'?'selected':''}>Đang xử lý</option>
                       <option value="Đã khắc phục" ${row.status==='Đã khắc phục'?'selected':''}>Đã khắc phục</option>
                       <option value="Chuyển cấp" ${row.status==='Chuyển cấp'?'selected':''}>Chuyển cấp</option><option value="Đề xuất thay thế / Thanh lý" ${row.status==='Đề xuất thay thế / Thanh lý'?'selected':''}>Đề xuất thay thế / Thanh lý</option>
@@ -2113,7 +2758,7 @@ function renderM05() {
                   <td><input type="text" value="${esc(row.parts||'')}" onchange="getRoomData().m05[${idx}].parts=this.value; saveState();" /></td>
                   <td><select onchange="getRoomData().m05[${idx}].approval=this.value; saveState();">${['Chưa đề xuất','Chờ duyệt','Đã duyệt','Không duyệt'].map(v=>`<option ${(row.approval||'Chưa đề xuất')===v?'selected':''}>${v}</option>`).join('')}</select></td>
                   <td><input type="text" value="${esc(row.confirm)}" onchange="getRoomData().m05[${idx}].confirm=this.value; saveState();" /></td>
-                  <td class="no-print"><button class="btn btn-sm" onclick="getRoomData().m05.splice(${idx},1); saveState(); renderApp();">🗑️</button></td>
+                  <td class="no-print"><button class="btn btn-sm" onclick="proposal(${idx})">Phiếu đề xuất</button> <button class="btn btn-sm" onclick="if(!confirm('Xóa sự cố và phiếu đề xuất đi kèm?'))return;dropRepair330(${idx})">🗑️</button></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -2166,6 +2811,7 @@ function renderM06() {
             <label>Số máy yêu cầu / sẵn sàng</label>
             <div style="display:flex;gap:6px;">
               <input type="number" class="form-control" value="${esc(m6.reqCount)}" onchange="getRoomData().m06.reqCount=this.value; saveState();" />
+              <span class="print-only">/</span>
               <input type="number" class="form-control" value="${esc(m6.readyCount)}" onchange="getRoomData().m06.readyCount=this.value; saveState();" />
             </div>
           </div>
@@ -2342,7 +2988,7 @@ function renderM08() {
             <textarea class="form-control" rows="3" onchange="getRoomData().m08.proposal=this.value; saveState();">${esc(m8.proposal)}</textarea>
           </div>
         </div>
-        ${printSignHTML('Người phụ trách phòng máy', 'Đại diện Ban giám hiệu')}
+        ${printSignHTML()}
       </div>
     </div>
   `;
@@ -2350,18 +2996,18 @@ function renderM08() {
 
 function autoAggregateM08() {
   const rd = getRoomData();
-  const devs = rd.m01 || [];
+  const devs = computers(rd);
   const total = devs.length;
   const good = devs.filter(d => d.status === 'Tốt').length;
   const err = devs.filter(d => d.status === 'Hỏng' || d.status === 'Lỗi').length;
   const backup = devs.filter(d => d.status === 'Dự phòng').length;
-  const incs = rd.m05 || [];
+  const incs = [...(rd.m05||[]),...(getYearData().faultReports||[]).filter(f=>f.roomId===uiState.roomId&&!rd.m05.some(r=>r.code==='SC-'+f.id))];
   const incTotal = incs.length;
   const incFixed = incs.filter(x => x.status === 'Đã khắc phục').length;
   const incOpen = incTotal - incFixed;
   const maintCount = Object.values(rd.m04||{}).filter(r=>r.rows?.some(x=>x.status)).length + Object.values(rd.m03||{}).filter(r=>r.rows?.some(x=>Object.values(x.days||{}).some(Boolean))).length;
 
-  const vals = [total, good, err, backup, 0, incTotal, incFixed, incOpen, maintCount];
+  const vals = [total, good, err, backup, rd.m08.rows[4].endVal||'0', incTotal, incFixed, incOpen, maintCount];
   rd.m08.rows.forEach((r, i) => {
     r.endVal = String(vals[i]);
     // Giữ nguyên số liệu đầu năm do người dùng nhập.
@@ -2606,10 +3252,10 @@ function renderBookings(){
  <div class="form-group"><label>Lớp</label><input id="bookClass" oninput="refreshMatrix()" class="form-control" placeholder="VD: 10A01" maxlength="40" required></div>
  </div>${isAdmin()?`<div class="form-group"><label>Giáo viên sử dụng phòng</label><select id="bookTeacher" onchange="refreshMatrix()" class="form-control"><option value="${esc(currentUser.username)}">${esc(currentUser.fullName)}</option>${appState.users.filter(u=>u.active&&u.username!==currentUser.username&&u.rooms.includes(uiState.roomId)).map(u=>`<option value="${esc(u.username)}">${esc(u.fullName)}</option>`).join('')}</select></div>`:`<p>Giáo viên đăng ký: <b>${esc(currentUser.fullName)}</b></p>`}<p>Chọn phòng trên thanh lọc. Bấm các ô trống ở buổi sáng hoặc buổi chiều để chọn nhiều tiết cho cùng lớp và giáo viên.</p>
  ${[0,5].map(offset=>`<div class="booking-session ${offset?'session-afternoon':'session-morning'}"><h3>${offset?'BUỔI CHIỀU':'BUỔI SÁNG'}</h3><div class="table-wrap"><table class="data-table booking-matrix" aria-label="Lịch ${offset?'buổi chiều':'buổi sáng'}"><thead><tr><th>Tiết</th>${Array.from({length:7},(_,i)=>'<th>'+dayName(i+2)+'<br>'+schoolDate(bookingWeek,i+2)+'</th>').join('')}</tr></thead><tbody>${Array.from({length:5},(_,i)=>`<tr><th>Tiết ${i+1}</th>${Array.from({length:7},(_,j)=>{const day=j+2,period=offset+i+1,k=day+'|'+period,x=occupied.get(k);return x?busySlot(x):`<td><button data-cell="${k}" type="button" aria-label="Buổi ${bookingSession(period).toLowerCase()}, ${dayName(day)}, tiết ${i+1}" aria-pressed="${matrixSelection.has(k)}" class="matrix-slot ${matrixSelection.has(k)?'chosen':''}" onclick="toggleMatrix(this,${day},${period})">${matrixSelection.has(k)?'✓ Đã chọn':'+ Trống'}</button></td>`;}).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')}
- <p id="matrixCount">${matrixSelection.size} tiết đã chọn</p><button class="btn btn-primary" type="submit">Đăng ký các tiết đã chọn</button></form><p><label><input type="checkbox" ${showCancelled?'checked':''} onchange="showCancelled=this.checked;renderApp()"> Hiện lịch đã hủy</label></p>
- <div class="table-wrap" style="margin-top:16px"><table class="data-table"><thead><tr><th>Thứ</th><th>Buổi</th><th>Tiết</th><th>Lớp</th><th>Giáo viên</th><th>Nhận phòng</th><th>Trả phòng</th><th>Thao tác</th></tr></thead><tbody>
- ${rows.length?rows.map(x=>{const own=isAdmin()||x.username===currentUser.username;return `<tr><td>${dayName(x.day)}<br>${schoolDate(x.week,x.day)}</td><td>${bookingSession(x.period)}</td><td>${bookingPeriod(x.period)}</td><td>${esc(x.className)}<br><small>${esc(x.note||"")}</small></td><td>${esc(x.teacher)}</td><td>${esc(x.before||'—')}<br><small>${vnTime(x.beforeAt)}<br>${esc(x.beforeNote||'')}</small></td><td>${esc(x.after||'—')}<br><small>${vnTime(x.afterAt)}<br>${esc(x.afterNote||'')}</small></td><td>${x.cancelled?'Đã hủy · '+esc(x.cancelledBy||'')+' '+vnTime(x.cancelledAt):own?`<button class="btn btn-sm" onclick="logBooking(${jsArg(x.id)},'before')">Nhận</button> <button class="btn btn-sm" ${x.before?'':'disabled'} onclick="logBooking(${jsArg(x.id)},'after')">Trả</button> ${!x.before&&!x.after?`<button class="btn btn-sm" onclick="cancelBooking(${jsArg(x.id)})">Hủy</button> <button class="btn btn-sm" onclick="editSlot(${jsArg(x.id)})">Sửa lịch</button>`:''} ${x.before==='Có phát sinh'||x.after==='Có phát sinh'?`<button class="btn btn-sm btn-danger" onclick="fromBookingFault(${jsArg(x.id)})">Báo hỏng</button>`:''}`:'Đã đăng ký'}</td></tr>`;}).join(''):'<tr><td colspan="8">Chưa có lịch đăng ký tuần này.</td></tr>'}
- </tbody></table></div><p style="font-size:12px;color:#64748b">Nội dung giảng dạy và điểm danh thực hiện tại <a href="https://thpthothibi.github.io/sodaubai/" target="_blank" rel="noopener noreferrer">Sổ đầu bài điện tử</a>; không nhập lại tại đây.</p>
+ <p id="matrixCount">${matrixSelection.size} tiết đã chọn</p><button class="btn btn-primary" type="submit">Đăng ký các tiết đã chọn</button></form>${weekSheet(occupied)}<p class="no-print"><label><input type="checkbox" ${showCancelled?'checked':''} onchange="showCancelled=this.checked;renderApp()"> Hiện lịch đã hủy</label></p>
+ <div class="table-wrap" style="margin-top:16px"><table class="data-table"><thead><tr><th>Thứ</th><th>Buổi</th><th>Tiết</th><th>Lớp</th><th>Giáo viên</th><th>Nhận phòng</th><th>Trả phòng</th><th class="no-print">Thao tác</th></tr></thead><tbody>
+ ${rows.length?rows.map(x=>{const own=isAdmin()||x.username===currentUser.username;return `<tr><td>${dayName(x.day)}<br>${schoolDate(x.week,x.day)}</td><td>${bookingSession(x.period)}</td><td>${bookingPeriod(x.period)}</td><td>${x.cancelled?'<b>ĐÃ HỦY</b> ':''}${esc(x.className)}<br><small>${esc(x.note||"")}</small></td><td>${esc(x.teacher)}</td><td>${esc(x.before||'—')}<br><small>${vnTime(x.beforeAt)}<br>${esc(x.beforeNote||'')}</small></td><td>${esc(x.after||'—')}<br><small>${vnTime(x.afterAt)}<br>${esc(x.afterNote||'')}</small></td><td class="no-print">${x.cancelled?'Đã hủy · '+esc(x.cancelledBy||'')+' '+vnTime(x.cancelledAt):own?`<button class="btn btn-sm" onclick="logBooking(${jsArg(x.id)},'before')">Nhận</button> <button class="btn btn-sm" ${x.before?'':'disabled'} onclick="logBooking(${jsArg(x.id)},'after')">Trả</button> ${!x.before&&!x.after?`<button class="btn btn-sm" onclick="cancelBooking(${jsArg(x.id)})">Hủy</button> <button class="btn btn-sm" onclick="editSlot(${jsArg(x.id)})">Sửa lịch</button>`:''} ${x.before==='Có phát sinh'||x.after==='Có phát sinh'?`<button class="btn btn-sm btn-danger" onclick="fromBookingFault(${jsArg(x.id)})">Báo hỏng</button>`:''}`:'Đã đăng ký'}</td></tr>`;}).join(''):'<tr><td colspan="8">Chưa có lịch đăng ký tuần này.</td></tr>'}
+ </tbody></table></div>${printSignHTML()}<p class="no-print" style="font-size:12px;color:#64748b">Nội dung giảng dạy và điểm danh thực hiện tại <a href="https://thpthothibi.github.io/sodaubai/" target="_blank" rel="noopener noreferrer">Sổ đầu bài điện tử</a>; không nhập lại tại đây.</p>
  </div></div>`;
 }
 async function bookingAction(action,b){
@@ -2932,7 +3578,13 @@ function fromBookingFault(id){const x=(getYearData().bookings||[]).find(r=>r.id=
 
 function excelRows(tab){
  const rd=getRoomData(),title=['TRƯỜNG THPT HỒ THỊ BI',getRoomName(uiState.roomId),appState.activeYear];
- if(tab==='m01')return [title,['MẪU 01 – DANH MỤC THIẾT BỊ'],['STT','Mã máy','Tên thiết bị','Cấu hình','Mã tài sản / serial','Tình trạng'],...(rd.m01||[]).map((x,i)=>[i+1,x.code,x.name,x.spec,x.serial,x.status||'Chưa kiểm tra'])];
+ if(tab==='m02')return [title,['Mẫu 02','Phần mềm'],['Tên','Phiên bản','Áp dụng','Mục đích','Ghi chú'],...rd.m02.map(x=>[x.name,x.version,x.scope,x.purpose,x.note]),['Khôi phục',rd.m02Recovery]];
+ if(tab==='m02a')return [title,['Mẫu 02A',rd.m02aDate,rd.m02aRound],['Mã máy','Khởi động','Màn hình','Bàn phím','Chuột','Mạng','Phần mềm','Ghi chú'],...computers(rd).map(d=>[d.code,...['boot','screen','keyboard','mouse','net','soft','note'].map(k=>rd.m02aRows[d.code]?.[k]||'')])];
+ if(tab==='m03'){const w=getWeekRecord();return [title,['Mẫu 03',uiState.m03Week,w.fromDate,w.toDate],['Nội dung',...DAYS,'Ghi chú'],...w.rows.map((r,i)=>[M03_ITEMS[i],...DAYS.map(d=>r.days[d]),r.note]),['Tổng hợp',w.summary]]}
+ if(tab==='m04'){const w=getMonthRecord();return [title,['Mẫu 04',w.monthText,w.date],['Nội dung','Kết quả','Ghi chú'],...w.rows.map((r,i)=>[M04_ITEMS[i],r.status,r.note]),['Đề xuất',w.proposal],['Hạn',w.deadline],['Theo dõi',w.follower]]}
+ if(tab==='m06'){const w=rd.m06;return [title,['Mẫu 06',w.examName,w.date],['Yêu cầu','Sẵn sàng','Dự phòng'],[w.reqCount,w.readyCount,w.backupCount],['Nội dung','Kết quả','Ghi chú'],...w.rows.map(x=>[x.item,x.status,x.note]),['Kết luận',w.conclusion],['Kiểm tra lại',w.recheckTime]]}
+ if(tab==='m07'){const w=rd.m07;return [title,['Mẫu 07',w.date,w.reason],['Bên giao',w.giver,w.giverRole],['Bên nhận',w.receiver,w.receiverRole],['Hạng mục','Số lượng','Ghi chú'],...w.rows.map(x=>[x.item,x.qty,x.note]),['Ý kiến',w.note]]}
+ if(tab==='m01')return [title,['MẪU 01 – DANH MỤC THIẾT BỊ'],['STT','Mã máy','Tên thiết bị','Loại thiết bị','Cấu hình','Mã tài sản / serial','Tình trạng'],...(rd.m01||[]).map((x,i)=>[i+1,x.code,x.name,deviceKind(x),x.spec,x.serial,x.status||'Chưa kiểm tra'])];
  if(tab==='m05')return [title,['MẪU 05 – NHẬT KÝ SỰ CỐ'],['Mã sự cố','Ngày','Mã máy','Mô tả','Biện pháp','Ngày hoàn tất','Kết quả','Linh kiện dự kiến','Trạng thái duyệt BGH','Xác nhận'],...(rd.m05||[]).filter(x=>!proposalOnly||x.status==='Đề xuất thay thế / Thanh lý'||(x.parts||'').trim()).map(x=>[x.code,x.date,x.device,x.desc,x.action,x.doneDate,x.status,x.parts||'',x.approval||'Chưa đề xuất',x.confirm])];
  if(tab==='m08')return [title,['MẪU 08 – TỔNG HỢP CUỐI NĂM'],['Nội dung','Đầu năm','Cuối năm','Ghi chú'],...(rd.m08?.rows||[]).map(x=>[x.label,x.startVal,x.endVal,x.note]),['Đánh giá',rd.m08?.evaluation],['Đề xuất',rd.m08?.proposal]];
  return [];
@@ -3049,7 +3701,7 @@ function reportControls(){
 function filtersChanged(){return JSON.stringify(reportSelection())!==JSON.stringify(reportFilter)}
 async function exportXlsx(){const tab=uiState.tab;
  if(tab==='reports'){if(reportLoading)return;await fetchReports({preventDefault(){}});if(!reportData||filtersChanged())return;}
- const schedule=['reports','bookings'].includes(tab);if(!schedule&&(!['m01','m05','m08'].includes(tab)||(!isAdmin()&&tab!=='m01')))return;if(tab==='reports'&&!reportData)return;const rows=schedule?bookingExcel(tab):excelRows(tab),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makeXlsx(rows)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='HTB_'+tab.toUpperCase()+'_'+(tab==='reports'?reportFilter.room+'_'+weekLabel(reportData).replaceAll(', ','_'):uiState.roomId+(tab==='bookings'?'_T'+bookingWeek:''))+'_'+appState.activeYear.replace(/\s+/g,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+ const schedule=['reports','bookings'].includes(tab);if(!schedule&&(!['m01','m02','m02a','m03','m04','m05','m06','m07','m08'].includes(tab)||(!isAdmin()&&tab!=='m01'&&!(canCare()&&['m03','m04'].includes(tab)))))return;if(tab==='reports'&&!reportData)return;const rows=schedule?bookingExcel(tab):excelRows(tab),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makeXlsx(rows)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='HTB_'+tab.toUpperCase()+'_'+(tab==='reports'?reportFilter.room+'_'+weekLabel(reportData).replaceAll(', ','_'):uiState.roomId+(tab==='bookings'?'_T'+bookingWeek:''))+'_'+appState.activeYear.replace(/\s+/g,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 
 let profileData=null, reportData=null, reportLoading=false, reportFilter={from:1,to:1,room:'ALL'};
 function safeSignature(s){return typeof s==='string'&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';}
@@ -3061,7 +3713,7 @@ async function readSignature(input){const file=input.files?.[0],owner=currentUse
  try{const img=new Image();img.src=await new Promise((resolve,reject)=>{const read=new FileReader();read.onload=()=>resolve(read.result);read.onerror=reject;read.readAsDataURL(file);});await img.decode();const ratio=Math.min(1,600/img.width,220/img.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*ratio));c.height=Math.max(1,Math.round(img.height*ratio));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);const image=c.toDataURL('image/jpeg',.88);if(!safeSignature(image)||image.length>270000)throw new Error('Ảnh chữ ký quá lớn.');if(currentUser?.username!==owner||uiState.tab!=='profile')return;profileData.signature=image;document.getElementById('signaturePreview').innerHTML=signaturePreview();}catch(e){showToast(e.message||'Không đọc được ảnh.');}finally{input.value='';}}
 async function savePersonalProfile(e){e.preventDefault();if(loading)return;loading=true;try{const consent=document.getElementById('profileConsent').checked;const j=await api('saveProfile',{phone:profileData.phone.trim(),signature:profileData.signature,consent});currentUser.phone=j.phone;currentUser.hasSignature=j.hasSignature;profileData.phone=j.phone;if(isAdmin())await refreshUsers();renderApp();showToast('Đã lưu hồ sơ.');}catch(e){showToast(e.message);}finally{loading=false;}}
 function reportOptions(value){return Array.from({length:37},(_,i)=>`<option value="${i+1}" ${value===i+1?'selected':''}>${i+1}</option>`).join('');}
-function renderReports(){const data=reportData?.year===appState.activeYear?reportData:null;return `${sharedBar()}<div class="card no-print"><div class="card-header"><h2>Báo cáo thống kê mượn phòng máy theo tuần</h2></div><div class="card-body"><form onsubmit="fetchReports(event)">${reportControls()} <button class="btn btn-primary" type="submit" ${reportLoading?'disabled':''}>${reportLoading?'Đang tải…':'Lập báo cáo'}</button> ${data?'<button type="button" class="btn btn-success" onclick="printWeeklyReports()">Xuất PDF nhiều tuần</button> <button class="btn" type="button" onclick="exportXlsx()">Xuất Excel</button>':''}</form><p style="font-size:12px;color:#64748b">${isAdmin()?'Báo cáo đầy đủ theo phòng; tự chèn chữ ký đã xác nhận của từng giáo viên và quản trị.':'Báo cáo các tiết của chính bạn. Xác nhận để chữ ký xuất hiện trên báo cáo toàn phòng của quản trị.'} Chọn khoảng tuần (1–37); mỗi tuần/phòng bắt đầu một trang mới khi in.</p></div></div>${data?'<p class="no-print"><label><input type="checkbox" '+(skipEmpty?'checked':'')+' onchange="skipEmpty=this.checked;renderApp()"> Bỏ qua tuần / phòng trống khi in</label></p>'+summaryBlock(data)+renderReportPages(data):''}`;}
+function renderReports(){const data=reportData?.year===appState.activeYear?reportData:null;return `${sharedBar()}<div class="card no-print"><div class="card-header"><h2>Báo cáo thống kê mượn phòng máy theo tuần</h2></div><div class="card-body"><form onsubmit="fetchReports(event)">${reportControls()} <button class="btn btn-primary" type="submit" ${reportLoading?'disabled':''}>${reportLoading?'Đang tải…':'Lập báo cáo'}</button> ${data?'<button type="button" class="btn btn-success" onclick="printWeeklyReports()">In / Xuất PDF</button> <button class="btn" type="button" onclick="exportXlsx()">Xuất Excel</button>':''}</form><p style="font-size:12px;color:#64748b">${isAdmin()?'Báo cáo đầy đủ theo phòng; tự chèn chữ ký đã xác nhận của từng giáo viên và quản trị.':'Báo cáo các tiết của chính bạn. Xác nhận để chữ ký xuất hiện trên báo cáo toàn phòng của quản trị.'} Chọn khoảng tuần (1–37); mỗi tuần/phòng bắt đầu một trang mới khi in.</p></div></div>${data?'<p class="no-print"><label><input type="checkbox" '+(skipEmpty?'checked':'')+' onchange="skipEmpty=this.checked;renderApp()"> Bỏ qua tuần / phòng trống khi in</label></p>'+summaryBlock(data)+renderReportPages(data):''}`;}
 async function fetchReports(e){
  if(e)e.preventDefault();
  if(reportLoading)return;
@@ -3073,12 +3725,14 @@ async function fetchReports(e){
  const filter=reportFilter;
  reportLoading=true;const year=appState.activeYear,user=currentUser.username;reportData=null;renderApp();try{if(!await flush())throw new Error('Cần lưu dữ liệu trước.');const j=await api('weeklyReport',undefined,{year,from:filter.from,to:filter.to,room:filter.room});if(currentUser?.username===user&&appState.activeYear===year&&filter===reportFilter)reportData=selectedReport(j,filter);}catch(e){showToast(e.message);}finally{reportLoading=false;if(uiState.tab==='reports')renderApp();}}
 function renderReportPages(data){return data.result.map((r,i)=>{if(skipEmpty&&!r.rows.length)return "";const rows=r.rows,received=rows.filter(x=>x.before).length,returned=rows.filter(x=>x.after).length,ownSign=r.signatures.some(x=>x.username===currentUser.username&&x.role===currentUser.role);const signBox=(name,sign,fullName="")=>`<div><b>${esc(name)}</b><div class="signature-slot">${sign&&safeSignature(data.assets[sign.asset])?`<img class="signature-image" src="${esc(data.assets[sign.asset])}" alt="Chữ ký đã xác nhận">`:'<small>Chưa xác nhận</small>'}</div>${(sign?.fullName||fullName)?`<strong class="signature-full-name">${esc(sign?.fullName||fullName)}</strong>`:''}${sign?`<br><small>${vnTime(sign.signedAt)} (UTC+7)</small>`:''}</div>`;
- return `<section class="weekly-report-page" id="report-${r.week}-${r.roomId}"><div style="text-align:center;font-weight:700">TRƯỜNG THPT HỒ THỊ BI</div><h2>BÁO CÁO SỬ DỤNG PHÒNG MÁY – TUẦN ${r.week}</h2><p style="text-align:center">Năm học ${esc(data.year)} · ${esc(getRoomName(r.roomId))}${isAdmin()?'':' · Báo cáo cá nhân'}</p><p><b>${progress(r)}</b></p>${r.stale?.length?'<p class="schedWarning">Dữ liệu đã thay đổi sau khi ký. Cần xác nhận lại · '+r.stale.map(t=>esc(t.fullName)).join(', ')+'</p>':''}<p><b>Đăng ký:</b> ${rows.length} tiết (sáng: ${rows.filter(x=>x.period<=5).length}, chiều: ${rows.filter(x=>x.period>5).length}) · <b>Đã nhận:</b> ${received} · <b>Đã trả:</b> ${returned} · <b>Chưa nhận:</b> ${rows.length-received}</p><div class="table-wrap"><table class="data-table"><thead><tr><th style="width:9%">Thứ</th><th style="width:9%">Buổi</th><th style="width:7%">Tiết</th><th style="width:12%">Lớp</th><th style="width:22%">Giáo viên</th><th>Nhận phòng</th><th>Trả phòng</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${schoolDay(x.day)}<br>${schoolDate(x.week,x.day,data.weekStart,data.breaks)}</td><td>${bookingSession(x.period)}</td><td>${bookingPeriod(x.period)}</td><td>${esc(x.className)}<br><small>${esc(x.note||"")}</small></td><td>${esc(x.teacher)}</td><td>${esc(x.before||'—')}<br><small>${vnTime(x.beforeAt)}<br>${esc(x.beforeNote||'')}</small></td><td>${esc(x.after||'—')}<br><small>${vnTime(x.afterAt)}<br>${esc(x.afterNote||'')}</small></td></tr>`).join(''):'<tr><td colspan="7">Không có tiết đăng ký.</td></tr>'}</tbody></table></div><div class="weekly-signatures">${r.teachers.filter(t=>!isAdmin()||t.username!==currentUser.username).map(t=>signBox('GIÁO VIÊN BỘ MÔN',r.signatures.find(x=>x.username===t.username&&x.role==='teacher'),t.fullName)).join('')}${isAdmin()?(r.signatures.filter(x=>x.role==='admin').length?r.signatures.filter(x=>x.role==='admin').map(x=>signBox('QUẢN TRỊ PHÒNG MÁY',x)).join(''):signBox('QUẢN TRỊ PHÒNG MÁY',null,currentUser.fullName)):''}</div><div class="no-print" style="margin-top:10px">${rows.length?`<button class="btn btn-primary btn-sm" onclick="signReport(${i},false)">${ownSign?'Xác nhận lại chữ ký':'Xác nhận và chèn chữ ký'}</button> ${ownSign?`<button class="btn btn-sm" onclick="signReport(${i},true)">Thu hồi chữ ký</button>`:''}`:''}</div></section>`;}).join('');}
+ return `<section class="weekly-report-page" id="report-${r.week}-${r.roomId}">${printHeaderHTML('BC-PM','BÁO CÁO SỬ DỤNG PHÒNG MÁY – TUẦN '+r.week,getRoomName(r.roomId)+(isAdmin()?'':' · Báo cáo cá nhân'),data.year)}<div class="no-print"><div style="text-align:center;font-weight:700">TRƯỜNG THPT HỒ THỊ BI</div><h2>BÁO CÁO SỬ DỤNG PHÒNG MÁY – TUẦN ${r.week}</h2><p style="text-align:center">Năm học ${esc(data.year)} · ${esc(getRoomName(r.roomId))}${isAdmin()?'':' · Báo cáo cá nhân'}</p></div><p><b>${progress(r)}</b></p>${r.stale?.length?'<p class="schedWarning">Dữ liệu đã thay đổi sau khi ký. Cần xác nhận lại · '+r.stale.map(t=>esc(t.fullName)).join(', ')+'</p>':''}<p><b>Đăng ký:</b> ${rows.length} tiết (sáng: ${rows.filter(x=>x.period<=5).length}, chiều: ${rows.filter(x=>x.period>5).length}) · <b>Đã nhận:</b> ${received} · <b>Đã trả:</b> ${returned} · <b>Chưa nhận:</b> ${rows.length-received}</p><div class="table-wrap"><table class="data-table"><thead><tr><th style="width:9%">Thứ</th><th style="width:9%">Buổi</th><th style="width:7%">Tiết</th><th style="width:12%">Lớp</th><th style="width:22%">Giáo viên</th><th>Nhận phòng</th><th>Trả phòng</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${schoolDay(x.day)}<br>${schoolDate(x.week,x.day,data.weekStart,data.breaks)}</td><td>${bookingSession(x.period)}</td><td>${bookingPeriod(x.period)}</td><td>${esc(x.className)}<br><small>${esc(x.note||"")}</small></td><td>${esc(x.teacher)}</td><td>${esc(x.before||'—')}<br><small>${vnTime(x.beforeAt)}<br>${esc(x.beforeNote||'')}</small></td><td>${esc(x.after||'—')}<br><small>${vnTime(x.afterAt)}<br>${esc(x.afterNote||'')}</small></td></tr>`).join(''):'<tr><td colspan="7">Không có tiết đăng ký.</td></tr>'}</tbody></table></div><div class="reportEnd">${dateLine}<div class="weekly-signatures">${r.teachers.some(t=>!isAdmin()||t.username!==currentUser.username)?'':signBox('GIÁO VIÊN BỘ MÔN',null)}${r.teachers.filter(t=>!isAdmin()||t.username!==currentUser.username).map(t=>signBox('GIÁO VIÊN BỘ MÔN',r.signatures.find(x=>x.username===t.username&&x.role==='teacher'),t.fullName)).join('')}${isAdmin()?(r.signatures.filter(x=>x.role==='admin').length?r.signatures.filter(x=>x.role==='admin').map(x=>signBox('QUẢN LÝ PHÒNG MÁY',x)).join(''):signBox('QUẢN LÝ PHÒNG MÁY',null,currentUser.fullName)):signBox('QUẢN LÝ PHÒNG MÁY',null)}<div><b>HIỆU TRƯỞNG</b><div class="signature-slot"><i>(Ký, ghi rõ họ tên)</i></div></div></div></div><div class="no-print"  style="margin-top:10px">${rows.length?`<button class="btn btn-primary btn-sm" onclick="signReport(${i},false)">${ownSign?'Xác nhận lại chữ ký':'Xác nhận và chèn chữ ký'}</button> ${ownSign?`<button class="btn btn-sm" onclick="signReport(${i},true)">Thu hồi chữ ký</button>`:''}`:''}</div></section>`;}).join('');}
 async function signReport(i,revoke){const r=reportData?.result[i];if(!r||reportLoading||loading)return;if(!confirm(revoke?'Thu hồi xác nhận báo cáo này?':'Tôi đã kiểm tra nội dung và đồng ý chèn chữ ký của chính mình cho tuần '+r.week+' / '+r.roomId+'?'))return;loading=true;try{await api(revoke?'revokeWeek':'signWeek',{year:reportData.year,week:r.week,roomId:r.roomId,recordDigest:r.recordDigest,confirm:true});await fetchReports();showToast(revoke?'Đã thu hồi xác nhận.':'Đã xác nhận báo cáo.');}catch(e){showToast(e.message);}finally{loading=false;}}
 async function printWeeklyReports(){if(!reportData||reportLoading)return;await fetchReports({preventDefault(){}});if(!reportData||filtersChanged())return;if(!document.querySelector(".weekly-report-page"))return showToast("Không có lịch để in.");await Promise.all(Array.from(document.querySelectorAll('.signature-image'),img=>img.decode().catch(()=>{})));window.print();}
 
 function renderMainContent() {
   switch (uiState.tab) {
+    case 'opening':return isAdmin()?renderOpening():renderFaults();
+    case 'stock':return isAdmin()?renderStock():renderFaults();
     case 'dashboard': return renderDashboard();
     case 'faults': return renderFaults();
     case 'm01': return renderM01();
@@ -3100,6 +3754,9 @@ function renderMainContent() {
 }
 
 function renderApp() {
+ if(floorState&&(floorState.room!==uiState.roomId||floorState.year!==appState.activeYear)){floorState=null;agentText=''}
+ if(job&&(job.user!==currentUser||uiState.tab!=="m01"||job.room!==uiState.roomId||job.label!==appState.activeYear)){job=null;agentText=""}
+  if(pcLink&&!pcActive(pcLink))pcDisconnect();
   const root = document.getElementById('root');
   if (!currentUser) {
     root.innerHTML = renderLogin();
@@ -3169,7 +3826,7 @@ function renderApp() {
           </div>
         </header>
 
-        <main class="content-container">
+        <main class="content-container" data-form="${esc(uiState.tab)}">
           <div class="filter-card">
             <div class="filter-group">
               <div class="filter-item">
@@ -3190,8 +3847,8 @@ function renderApp() {
               <button class="btn btn-sm" onclick="refreshData()">Làm mới</button>
               ${canCare()?'<button class="btn btn-sm" onclick="retrySave()">Lưu lại</button>':''}${isAdmin()?'<button class="btn btn-sm" onclick="viewAudit()">Nhật ký</button>':''}
               <button class="btn btn-sm btn-danger" onclick="selectTab('faults')">+ Báo hỏng nhanh</button>
-              ${uiState.tab==='reports'?'':'<button class="btn btn-sm btn-primary" onclick="window.print()">🖨️ In A4</button>'}
-              ${['m01','m05','m08'].includes(uiState.tab)?'<button class="btn btn-sm btn-success" onclick="exportXlsx()">⬇ Xuất Excel</button>':''}
+              ${uiState.tab==='reports'?'':'<button class="btn btn-sm btn-primary" onclick="window.print()">🖨️ In / Xuất PDF</button>'}
+              ${['m01','m02','m02a','m03','m04','m05','m06','m07','m08'].includes(uiState.tab)?'<button class="btn btn-sm btn-success" onclick="exportXlsx()">⬇ Xuất Excel</button>':''}
               ${!isAdmin()&&dirtyCareRoom?'<button class="btn btn-sm" onclick="exportJSON()">Tải bản nháp</button>':''}
               ${isAdmin() ? `
                 <button class="btn btn-sm" onclick="exportJSON()">⬇️ Xuất JSON / bản nháp</button>

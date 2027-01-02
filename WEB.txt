@@ -1,0 +1,16 @@
+﻿HTB QLPM 3.3.0 • CẬP NHẬT TỪ 3.2.0
+
+1. Dừng các đợt kiểm kê, lưu hết các tab. Sao lưu phiên bản đang chạy, D1 và hồ sơ Windows. Không thay dữ liệu thật bằng mẫu thử.
+2. Gói 01 là bản cập nhật trên dự án cũ. Cloudflare Pages cần thay public/index.html và functions/storage.js trong cùng lần triển khai. Giữ functions/api/state.js, public/_headers, cấu hình D1, tên miền và các tệp khác của 3.2. Không triển khai riêng ZIP này thành dự án mới. Không cần thay schema SQL.
+3. Nếu dùng GitHub Pages, thay thêm docs/index.html. Đối chiếu API_BASE và connect-src với https://qlpm-hothibi.pages.dev trước khi cập nhật. Thay riêng docs không cập nhật phần kiểm tra của D1.
+4. Mở trang bằng tab mới và kiểm tra tiêu đề 3.3.0. Năm mới sẽ bỏ khoảng trắng trên web. D1 từ chối tạo năm trùng, kể cả cách viết cách nhau bằng khoảng trắng. Các năm cũ vẫn giữ nguyên. Khi phát hiện trùng, sao lưu từng năm, đối chiếu lịch, chữ ký, báo hỏng và tài sản trước khi quản trị viên xử lý. Không tự gộp hay xóa năm.
+5. Mẫu 05 → Đối chiếu phiếu báo hỏng để xem và xác nhận sửa các phiếu cũ theo nhật ký. Kiểm tra trạng thái lưu D1. Mẫu 01 lưu máy đã xóa vào hồ sơ năm. Dữ liệu đã mất trước khi nâng cấp không tự khôi phục.
+6. Tổng quan → Thêm biên bản. Chọn lần lượt một BienBan.json đã chốt của mỗi phòng cùng năm từ 3.2 trở lên. Các tệp chỉ nằm trong tab, cần xuất Excel trước khi đóng. Số thay đổi tính tại lúc chốt. Tệp mẫu chỉ dùng trong bản thử. Không đưa hồ sơ máy GV, dữ liệu học sinh hoặc các bản sao lưu lên web.
+
+SAO LƯU D1 • Từ máy quản trị có Node, Wrangler đã được cấp quyền và Python 3.11
+Trong thư mục GITHUB của gói đầy đủ hoặc thư mục gói 01, chạy
+node scripts/backup-d1.mjs TEN_D1
+Đọc đường dẫn công cụ trả về. Kiểm tra bản SQL do chính trường xuất
+python scripts/kiem_tra_d1.py "DUONG_DAN/database.sql"
+Công cụ so khớp SHA-256 và thử nhập SQLite trong bộ nhớ. Đối chiếu số người dùng, năm, máy, lịch, phiếu, chữ ký. Dùng bản SQL tin cậy trên máy quản trị. Giữ tệp SQL và mã kiểm tra ở nơi hạn chế truy cập ngoài kho mã nguồn.
+Phục hồi thật cần quản trị viên tạo D1 trống riêng, nhập database.sql bằng công cụ Cloudflare, xóa các phiên đăng nhập đã khôi phục (DELETE FROM sessions), thử trên môi trường tách biệt. Chỉ chuyển binding khi đã đối chiếu. Giữ nguyên DB cũ để quay lại. JSON năm học trên giao diện chỉ phục hồi dữ liệu trong năm.
